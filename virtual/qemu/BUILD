@@ -21,6 +21,7 @@ OPTS+=" --sbindir=/usr/bin"
             --enable-fdt=internal \
             --enable-modules \
             --enable-vhost-net \
+            --disable-guest-agent \
             $OPTS &&
 
 # fix a cpp error
