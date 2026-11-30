@@ -1,0 +1,573 @@
+diff --git a/Makefile b/Makefile
+index 5c1acb9..fefeadb 100644
+--- a/Makefile
++++ b/Makefile
+@@ -75,6 +75,21 @@ bin/conmon: $(OBJS) | bin
+ test-binary: bin/conmon
+ 	CONMON_BINARY="$(MAKEFILE_PATH)bin/conmon" test/run-tests.sh
+ 
++ifeq ($(shell uname -s),Linux)
++.PHONY: test-oom
++test-binary: test-oom
++
++test-oom: bin/test-oom-counters bin/test-oom-monitor
++	./bin/test-oom-counters
++	./bin/test-oom-monitor
++
++bin/test-oom-counters: test/oom-counters.c src/cgroup_oom.h | bin
++	$(CC) $(LDFLAGS) $(CFLAGS) $(DEBUGFLAG) -UNDEBUG -o $@ $<
++
++bin/test-oom-monitor: test/oom-monitor.c src/cgroup.c $(HEADERS) src/utils.o src/globals.o | bin
++	$(CC) $(LDFLAGS) $(CFLAGS) $(DEBUGFLAG) -UNDEBUG -o $@ $< src/utils.o src/globals.o $(LIBS)
++endif
++
+ .PHONY: test
+ test: test-binary
+ 
+diff --git a/src/cgroup.c b/src/cgroup.c
+index 8318efa..20cc464 100644
+--- a/src/cgroup.c
++++ b/src/cgroup.c
+@@ -11,10 +11,11 @@
+ #include <glib.h>
+ #include <stdio.h>
+ #ifdef __linux__
+-#include <linux/limits.h>
++#include "cgroup_oom.h"
+ #include <sys/eventfd.h>
+ #include <sys/inotify.h>
+ #include <sys/socket.h>
++#include <sys/stat.h>
+ #include <sys/statfs.h>
+ #endif
+ 
+@@ -31,12 +32,16 @@ int oom_cgroup_fd = -1;
+ 
+ static char *process_cgroup_subsystem_path(int pid, bool cgroup2, const char *subsystem);
+ static void setup_oom_handling_cgroup_v2(int pid);
++static void setup_oom_monitor_cgroup_v2(const char *memory_events_file_path);
+ static void setup_oom_handling_cgroup_v1(int pid);
+ static gboolean oom_cb_cgroup_v2(int fd, GIOCondition condition, G_GNUC_UNUSED gpointer user_data);
+ static gboolean oom_cb_cgroup_v1(int fd, GIOCondition condition, G_GNUC_UNUSED gpointer user_data);
+ static int create_oom_files();
+ static int create_oom_file(const char *base_path);
+ 
++static FILE *memory_events;
++static struct oom_counters last_oom_counters;
++
+ void setup_oom_handling(int pid)
+ {
+ 	struct statfs sfs;
+@@ -116,27 +121,46 @@ static void setup_oom_handling_cgroup_v2(int pid)
+ 	}
+ 
+ 	_cleanup_free_ char *memory_events_file_path = g_build_filename(cgroup2_path, "memory.events", NULL);
++	setup_oom_monitor_cgroup_v2(memory_events_file_path);
++}
++
++static void setup_oom_monitor_cgroup_v2(const char *memory_events_file_path)
++{
++	_cleanup_fclose_ FILE *events = fopen(memory_events_file_path, "re");
++	if (events == NULL) {
++		ndebugf("Cannot open %s, skipping OOM monitoring", memory_events_file_path);
++		return;
++	}
++
++	/* Counters are cumulative, including events before this monitor started. */
++	if (!read_oom_counters(events, &last_oom_counters)) {
++		nwarnf("Failed to read initial OOM counters from %s", memory_events_file_path);
++		return;
++	}
++
++	/* Keep the baseline and file for the final check even if the watch fails. */
++	memory_events = events;
++	events = NULL;
+ 
+ 	_cleanup_close_ int ifd = -1;
+-	if ((ifd = inotify_init()) < 0) {
++	if ((ifd = inotify_init1(IN_CLOEXEC | IN_NONBLOCK)) < 0) {
+ 		nwarnf("Failed to create inotify fd");
+ 		return;
+ 	}
+ 
+-	if (inotify_add_watch(ifd, memory_events_file_path, IN_MODIFY) < 0) {
+-		if (errno == ENOENT) {
+-			ndebugf("memory.events file does not exist at %s, skipping OOM monitoring", memory_events_file_path);
+-		} else {
+-			nwarnf("Failed to add inotify watch for %s", memory_events_file_path);
+-		}
++	/* Watch the same open file we sampled, not a possibly replaced pathname. */
++	_cleanup_free_ char *watch_path = g_strdup_printf("/proc/self/fd/%d", fileno(memory_events));
++	if (inotify_add_watch(ifd, watch_path, IN_MODIFY | IN_ATTRIB | IN_DELETE_SELF | IN_MOVE_SELF) < 0) {
++		nwarnf("Failed to add inotify watch for %s", memory_events_file_path);
+ 		return;
+ 	}
+ 
+-	/* Move ownership to inotify_fd.  */
+ 	inotify_fd = ifd;
+ 	ifd = -1;
+ 
+ 	g_unix_fd_add(inotify_fd, G_IO_IN, oom_cb_cgroup_v2, NULL);
++	/* Catch changes between the initial sample and installing the watch. */
++	check_cgroup2_oom();
+ }
+ 
+ static void setup_oom_handling_cgroup_v1(int pid)
+@@ -182,31 +206,41 @@ static void setup_oom_handling_cgroup_v1(int pid)
+ 
+ static gboolean oom_cb_cgroup_v2(int fd, GIOCondition condition, G_GNUC_UNUSED gpointer user_data)
+ {
+-	const size_t events_size = sizeof(struct inotify_event) + NAME_MAX + 1;
+-	char events[events_size];
++	char events[4096] __attribute__((aligned(__alignof__(struct inotify_event))));
++	gboolean removed = (condition & (G_IO_ERR | G_IO_HUP | G_IO_NVAL)) != 0;
+ 
+-	/* Drop the inotify events.  */
+-	ssize_t num_read = read(fd, &events, events_size);
+-	if (num_read < 0) {
+-		nwarn("Failed to read oom event from eventfd in v2");
+-		/* On non-recoverable errors, remove the source */
+-		if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)
+-			return G_SOURCE_REMOVE;
+-		return G_SOURCE_CONTINUE;
+-	}
+-
+-	gboolean ret = G_SOURCE_REMOVE;
+ 	if ((condition & G_IO_IN) != 0) {
+-		ret = check_cgroup2_oom();
++		ssize_t num_read = read(fd, events, sizeof(events));
++		if (num_read < 0) {
++			if (!removed && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR))
++				return G_SOURCE_CONTINUE;
++			nwarn("Failed to read OOM inotify events");
++			removed = TRUE;
++		} else if (num_read == 0) {
++			removed = TRUE;
++		} else {
++			for (size_t offset = 0; offset < (size_t)num_read;) {
++				const struct inotify_event *event = (const struct inotify_event *)(events + offset);
++				if ((event->mask & (IN_DELETE_SELF | IN_MOVE_SELF | IN_UNMOUNT | IN_IGNORED)) != 0)
++					removed = TRUE;
++				offset += sizeof(*event) + event->len;
++			}
++		}
+ 	}
+ 
+-	if (ret == G_SOURCE_REMOVE) {
+-		/* End of input */
+-		close(fd);
+-		inotify_fd = -1;
+-	}
++	/* A notification without an OOM increment must not remove the watch. */
++	if (!check_cgroup2_oom())
++		removed = TRUE;
++	if (!removed)
++		return G_SOURCE_CONTINUE;
+ 
+-	return ret;
++	close(fd);
++	inotify_fd = -1;
++	if (memory_events != NULL) {
++		fclose(memory_events);
++		memory_events = NULL;
++	}
++	return G_SOURCE_REMOVE;
+ }
+ 
+ /* user_data is expected to be the container's cgroup.event_control file,
+@@ -280,73 +314,41 @@ static gboolean oom_cb_cgroup_v1(int fd, GIOCondition condition, gpointer user_d
+ 
+ gboolean check_cgroup2_oom()
+ {
+-	static long int last_oom_counter = 0;
+-	static long int last_oom_kill_counter = 0;
+-
+-	if (!is_cgroup_v2)
++	if (!is_cgroup_v2 || memory_events == NULL)
+ 		return G_SOURCE_REMOVE;
+ 
+-	if (!cgroup2_path) {
+-		nwarn("cgroup2_path not initialized");
+-		return G_SOURCE_REMOVE;
++	struct stat st;
++	if (fstat(fileno(memory_events), &st) < 0) {
++		nwarn("Failed to stat OOM counters file");
++		return G_SOURCE_CONTINUE;
+ 	}
++	if (st.st_nlink == 0)
++		return G_SOURCE_REMOVE;
+ 
+-	_cleanup_free_ char *memory_events_file_path = g_build_filename(cgroup2_path, "memory.events", NULL);
+-
+-	_cleanup_fclose_ FILE *fp = fopen(memory_events_file_path, "re");
+-	if (fp == NULL) {
+-		nwarnf("Failed to open cgroups file: %s", memory_events_file_path);
+-		/* If the file doesn't exist, the cgroup was likely removed */
+-		if (errno == ENOENT) {
+-			ndebugf("Cgroup appears to have been removed, stopping OOM monitoring");
++	struct oom_counters current;
++	if (!read_oom_counters(memory_events, &current)) {
++		if (errno == ENOENT || errno == ENODEV) {
++			ndebug("Cgroup appears to have been removed, stopping OOM monitoring");
+ 			return G_SOURCE_REMOVE;
+ 		}
++		nwarn("Failed to read OOM counters");
+ 		return G_SOURCE_CONTINUE;
+ 	}
+ 
+-	_cleanup_free_ char *line = NULL;
+-	size_t len = 0;
+-	ssize_t read;
+-	gboolean oom_detected = FALSE;
+-	while ((read = getline(&line, &len, fp)) != -1) {
+-		long int counter;
+-		const size_t oom_len = 4, oom_kill_len = 9;
+-		gboolean is_oom_kill = FALSE;
+-		size_t prefix_len;
+-
+-		if ((size_t)read >= oom_kill_len + 2 && memcmp(line, "oom_kill ", oom_kill_len) == 0) {
+-			prefix_len = oom_kill_len;
+-			is_oom_kill = TRUE;
+-		} else if ((size_t)read >= oom_len + 2 && memcmp(line, "oom ", oom_len) == 0) {
+-			prefix_len = oom_len;
+-			is_oom_kill = FALSE;
+-		} else {
+-			continue;
+-		}
+-
+-		char *endptr;
+-		errno = 0;
+-		counter = strtol(&line[prefix_len], &endptr, 10);
+-
+-		if (errno != 0 || endptr == &line[prefix_len]) {
+-			nwarnf("Failed to parse: %s", &line[prefix_len]);
+-			continue;
+-		}
+-
+-		if (counter == 0)
+-			continue;
+-
+-		/* Check against the appropriate counter based on event type */
+-		long int *last_counter = is_oom_kill ? &last_oom_kill_counter : &last_oom_counter;
+-		if (counter != *last_counter) {
+-			if (create_oom_files() == 0) {
+-				*last_counter = counter;
+-				oom_detected = TRUE;
+-			}
+-		}
++	switch (oom_counter_change(&last_oom_counters, &current)) {
++	case OOM_COUNTER_RESET:
++		nwarn("OOM counters decreased, resetting baseline");
++		last_oom_counters = current;
++		break;
++	case OOM_COUNTER_INCREASED:
++		/* Preserve the baseline on failure so a later check can retry. */
++		if (create_oom_files() == 0)
++			last_oom_counters = current;
++		break;
++	case OOM_COUNTER_UNCHANGED:
++		break;
+ 	}
+-
+-	return oom_detected ? G_SOURCE_CONTINUE : G_SOURCE_REMOVE;
++	return G_SOURCE_CONTINUE;
+ }
+ 
+ /* create the appropriate files to tell the caller there was an oom event
+diff --git a/src/cgroup_oom.h b/src/cgroup_oom.h
+new file mode 100644
+index 0000000..4bc5db4
+--- /dev/null
++++ b/src/cgroup_oom.h
+@@ -0,0 +1,93 @@
++#ifndef CGROUP_OOM_H
++#define CGROUP_OOM_H
++
++#include <errno.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++struct oom_counters {
++	uint64_t oom;
++	uint64_t oom_kill;
++};
++
++/* Read a complete sample without modifying the caller's baseline on error. */
++static inline bool read_oom_counters(FILE *fp, struct oom_counters *counters)
++{
++	struct oom_counters sample = {0};
++	bool have_oom = false, have_oom_kill = false;
++	char *line = NULL;
++	size_t len = 0;
++	bool valid = false;
++	int saved_errno;
++
++	clearerr(fp);
++	/* Discard buffered input before rereading the mutable kernel file. */
++	if (fflush(fp) != 0 || fseek(fp, 0, SEEK_SET) != 0)
++		return false;
++
++	errno = 0;
++	while (getline(&line, &len, fp) != -1) {
++		char *value, *end;
++		uint64_t *counter;
++		bool *seen;
++
++		if (strncmp(line, "oom ", 4) == 0) {
++			value = line + 4;
++			counter = &sample.oom;
++			seen = &have_oom;
++		} else if (strncmp(line, "oom_kill ", 9) == 0) {
++			value = line + 9;
++			counter = &sample.oom_kill;
++			seen = &have_oom_kill;
++		} else {
++			continue;
++		}
++
++		if (*seen || *value < '0' || *value > '9') {
++			errno = EINVAL;
++			goto out;
++		}
++		errno = 0;
++		unsigned long long parsed = strtoull(value, &end, 10);
++		if (errno != 0 || parsed > UINT64_MAX || strcmp(end, "\n") != 0) {
++			errno = EINVAL;
++			goto out;
++		}
++		*counter = parsed;
++		*seen = true;
++	}
++
++	if (!feof(fp) || ferror(fp) || !have_oom || !have_oom_kill) {
++		if (errno == 0)
++			errno = EINVAL;
++		goto out;
++	}
++	*counters = sample;
++	valid = true;
++out:
++	saved_errno = errno;
++	free(line);
++	errno = saved_errno;
++	return valid;
++}
++
++enum oom_counter_change {
++	OOM_COUNTER_UNCHANGED,
++	OOM_COUNTER_INCREASED,
++	OOM_COUNTER_RESET,
++};
++
++static inline enum oom_counter_change oom_counter_change(const struct oom_counters *previous, const struct oom_counters *current)
++{
++	/* A decrease is not evidence of an OOM event. */
++	if (current->oom < previous->oom || current->oom_kill < previous->oom_kill)
++		return OOM_COUNTER_RESET;
++	if (current->oom > previous->oom || current->oom_kill > previous->oom_kill)
++		return OOM_COUNTER_INCREASED;
++	return OOM_COUNTER_UNCHANGED;
++}
++
++#endif
+diff --git a/test/oom-counters.c b/test/oom-counters.c
+new file mode 100644
+index 0000000..061cff5
+--- /dev/null
++++ b/test/oom-counters.c
+@@ -0,0 +1,70 @@
++#define _GNU_SOURCE
++#include "../src/cgroup_oom.h"
++
++#include <assert.h>
++#include <unistd.h>
++
++static void write_sample(int fd, const char *text)
++{
++	assert(ftruncate(fd, 0) == 0);
++	assert(pwrite(fd, text, strlen(text), 0) == (ssize_t)strlen(text));
++}
++
++int main(void)
++{
++	FILE *fp = tmpfile();
++	assert(fp != NULL);
++	int fd = fileno(fp);
++	struct oom_counters previous, current;
++
++	write_sample(fd, "low 0\nhigh 0\nmax 0\noom 0\noom_kill 2\noom_group_kill 0\n");
++	assert(read_oom_counters(fp, &previous));
++	assert(previous.oom == 0 && previous.oom_kill == 2);
++	assert(read_oom_counters(fp, &current));
++	assert(oom_counter_change(&previous, &current) == OOM_COUNTER_UNCHANGED);
++	puts("historical counters: PASS");
++
++	write_sample(fd, "low 0\nhigh 1\nmax 0\noom 0\noom_kill 2\n");
++	assert(read_oom_counters(fp, &current));
++	assert(oom_counter_change(&previous, &current) == OOM_COUNTER_UNCHANGED);
++	puts("non-OOM change: PASS");
++
++	write_sample(fd, "oom 0\noom_kill 3\n");
++	assert(read_oom_counters(fp, &current));
++	assert(oom_counter_change(&previous, &current) == OOM_COUNTER_INCREASED);
++	previous = current;
++	write_sample(fd, "oom 1\noom_kill 3\n");
++	assert(read_oom_counters(fp, &current));
++	assert(oom_counter_change(&previous, &current) == OOM_COUNTER_INCREASED);
++	previous = current;
++	assert(read_oom_counters(fp, &current));
++	assert(oom_counter_change(&previous, &current) == OOM_COUNTER_UNCHANGED);
++	puts("independent increments and repeated sample: PASS");
++
++	write_sample(fd, "oom 0\noom_kill 0\n");
++	assert(read_oom_counters(fp, &current));
++	assert(oom_counter_change(&previous, &current) == OOM_COUNTER_RESET);
++	previous = current;
++	write_sample(fd, "oom 0\noom_kill 1\n");
++	assert(read_oom_counters(fp, &current));
++	assert(oom_counter_change(&previous, &current) == OOM_COUNTER_INCREASED);
++	puts("counter reset and later increment: PASS");
++
++	const char *invalid[] = {"oom 1\n", "oom_kill 1\n", "oom x\noom_kill 1\n", "oom -1\noom_kill 1\n",
++				 "oom 1x\noom_kill 1\n", "oom 1\noom 2\noom_kill 1\n", "oom 1\noom_kill 1",
++				 "oom 18446744073709551616\noom_kill 1\n"};
++	for (size_t i = 0; i < sizeof(invalid) / sizeof(invalid[0]); i++) {
++		write_sample(fd, invalid[i]);
++		current = (struct oom_counters){7, 9};
++		assert(!read_oom_counters(fp, &current));
++		assert(current.oom == 7 && current.oom_kill == 9);
++	}
++	puts("malformed/incomplete/overflow/duplicate samples: PASS");
++
++	write_sample(fd, "oom 18446744073709551615\noom_kill 0\n");
++	assert(read_oom_counters(fp, &current));
++	assert(current.oom == UINT64_MAX && current.oom_kill == 0);
++	puts("unsigned 64-bit counters: PASS");
++	assert(fclose(fp) == 0);
++	return 0;
++}
+diff --git a/test/oom-monitor.c b/test/oom-monitor.c
+new file mode 100644
+index 0000000..fc59d38
+--- /dev/null
++++ b/test/oom-monitor.c
+@@ -0,0 +1,116 @@
++/* Exercise the actual cgroup v2 monitor with ordinary files, not memory pressure. */
++#include "../src/cgroup.c"
++
++#include <assert.h>
++#include <poll.h>
++
++/* The CLI owns these variables in the real binary. */
++gboolean is_cgroup_v2 = TRUE;
++char *cgroup2_path;
++char *opt_persist_path;
++char *opt_bundle_path;
++
++static void write_sample(const char *path, const char *text)
++{
++	FILE *fp = fopen(path, "we");
++	assert(fp != NULL);
++	assert(fputs(text, fp) >= 0);
++	assert(fclose(fp) == 0);
++}
++
++static void dispatch_notification(void)
++{
++	struct pollfd pfd = {.fd = inotify_fd, .events = POLLIN};
++	assert(inotify_fd >= 0);
++	assert(poll(&pfd, 1, 2000) == 1);
++	assert(pfd.revents & POLLIN);
++	assert(g_main_context_iteration(NULL, FALSE));
++}
++
++static void assert_no_marker(const char *marker)
++{
++	assert(access(marker, F_OK) == -1 && errno == ENOENT);
++}
++
++int main(void)
++{
++	char dir[] = "/tmp/conmon-oom-monitor-XXXXXX";
++	assert(mkdtemp(dir) != NULL);
++	_cleanup_free_ char *events = g_build_filename(dir, "memory.events", NULL);
++	_cleanup_free_ char *old = g_build_filename(dir, "old.events", NULL);
++	_cleanup_free_ char *marker = g_build_filename(dir, "oom", NULL);
++	_cleanup_free_ char *retry_dir = g_build_filename(dir, "retry", NULL);
++	_cleanup_free_ char *retry_marker = g_build_filename(retry_dir, "oom", NULL);
++	opt_persist_path = dir;
++
++	write_sample(events, "high 0\noom 0\noom_kill 2\n");
++	setup_oom_monitor_cgroup_v2(events);
++	assert(memory_events != NULL && inotify_fd >= 0);
++	assert(check_cgroup2_oom() == G_SOURCE_CONTINUE);
++	assert_no_marker(marker);
++	puts("initial and final checks of historical counters: PASS");
++
++	write_sample(events, "high 1\noom 0\noom_kill 2\n");
++	dispatch_notification();
++	assert(inotify_fd >= 0);
++	assert_no_marker(marker);
++	puts("non-OOM notification retains actual GLib watch: PASS");
++
++	write_sample(events, "high 1\noom 0\noom_kill 3\n");
++	dispatch_notification();
++	assert(access(marker, F_OK) == 0);
++	assert(unlink(marker) == 0);
++	assert(check_cgroup2_oom() == G_SOURCE_CONTINUE);
++	assert_no_marker(marker);
++	write_sample(events, "high 1\noom 1\noom_kill 3\n");
++	dispatch_notification();
++	assert(access(marker, F_OK) == 0);
++	assert(unlink(marker) == 0);
++	puts("independent increments publish marker exactly once per sample: PASS");
++
++	write_sample(events, "oom bad\noom_kill 4\n");
++	dispatch_notification();
++	assert(inotify_fd >= 0);
++	assert_no_marker(marker);
++	write_sample(events, "oom 1\noom_kill 4\n");
++	dispatch_notification();
++	assert(access(marker, F_OK) == 0);
++	assert(unlink(marker) == 0);
++	puts("malformed sample does not advance baseline: PASS");
++
++	write_sample(events, "oom 0\noom_kill 0\n");
++	dispatch_notification();
++	assert_no_marker(marker);
++	assert(inotify_fd >= 0);
++	opt_persist_path = retry_dir;
++	write_sample(events, "oom 0\noom_kill 1\n");
++	dispatch_notification();
++	assert_no_marker(retry_marker);
++	assert(mkdir(retry_dir, 0700) == 0);
++	assert(check_cgroup2_oom() == G_SOURCE_CONTINUE);
++	assert(access(retry_marker, F_OK) == 0);
++	assert(unlink(retry_marker) == 0);
++	assert(rmdir(retry_dir) == 0);
++	opt_persist_path = dir;
++	puts("counter reset and failed marker publication retry: PASS");
++
++	assert(rename(events, old) == 0);
++	write_sample(events, "oom 50\noom_kill 50\n");
++	dispatch_notification();
++	assert(inotify_fd == -1 && memory_events == NULL);
++	assert(check_cgroup2_oom() == G_SOURCE_REMOVE);
++	assert_no_marker(marker);
++	puts("replacement path cannot become monitored object: PASS");
++
++	assert(unlink(old) == 0);
++	write_sample(events, "oom 0\noom_kill 2\n");
++	setup_oom_monitor_cgroup_v2(events);
++	assert(inotify_fd >= 0);
++	assert(unlink(events) == 0);
++	dispatch_notification();
++	assert(inotify_fd == -1 && memory_events == NULL);
++	assert_no_marker(marker);
++	assert(rmdir(dir) == 0);
++	puts("removed watched file retires source: PASS");
++	return 0;
++}
