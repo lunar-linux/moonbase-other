@@ -1,0 +1,50 @@
+diff --git a/src/ctr_exit.c b/src/ctr_exit.c
+index eaad82e..305f667 100644
+--- a/src/ctr_exit.c
++++ b/src/ctr_exit.c
+@@ -152,6 +152,22 @@ void container_exit_cb(G_GNUC_UNUSED GPid pid, int status, G_GNUC_UNUSED gpointe
+ 	g_main_loop_quit(main_loop);
+ }
+ 
++static int wait_for_exit_command(pid_t exit_pid)
++{
++	int exit_status = EXIT_FAILURE;
++	for (;;) {
++		int status;
++		pid_t pid = waitpid(-1, &status, 0);
++		if (pid == exit_pid)
++			exit_status = get_exit_status(status);
++		if (pid > 0 || (pid < 0 && errno == EINTR))
++			continue;
++		if (pid < 0 && errno == ECHILD)
++			return exit_status;
++		return EXIT_FAILURE;
++	}
++}
++
+ void do_exit_command()
+ {
+ 	if (signal(SIGCHLD, SIG_DFL) == SIG_ERR) {
+@@ -179,20 +195,8 @@ void do_exit_command()
+ 	}
+ 
+ 	if (exit_pid) {
+-		int ret, exit_status = 0;
+-
+-		/*
+-		 * Make sure to cleanup any zombie process that the container runtime
+-		 * could have left around.
+-		 */
+-		do {
+-			int tmp;
+-
+-			exit_status = 0;
+-			ret = waitpid(-1, &tmp, 0);
+-			if (ret == exit_pid)
+-				exit_status = get_exit_status(tmp);
+-		} while ((ret < 0 && errno == EINTR) || ret > 0);
++		/* Reap other children without losing the exit command's status. */
++		int exit_status = wait_for_exit_command(exit_pid);
+ 
+ 		if (exit_status)
+ 			_exit(exit_status);

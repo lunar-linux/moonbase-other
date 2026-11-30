@@ -1,0 +1,13 @@
+diff --git a/src/conmon.c b/src/conmon.c
+index 1b225d4..ae45a7d 100644
+--- a/src/conmon.c
++++ b/src/conmon.c
+@@ -179,7 +179,7 @@ int main(int argc, char *argv[])
+ 	}
+ 
+ 	if (opt_seccomp_notify_socket != NULL) {
+-#ifdef USE_SECCOMP
++#ifndef USE_SECCOMP
+ 		pexit("seccomp support not present");
+ #else
+ 		if (opt_seccomp_notify_plugins == NULL)

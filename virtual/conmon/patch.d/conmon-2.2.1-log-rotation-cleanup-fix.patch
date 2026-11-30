@@ -1,0 +1,43 @@
+diff --git a/src/ctr_logging.c b/src/ctr_logging.c
+index 1f9c220..dc236ba 100644
+--- a/src/ctr_logging.c
++++ b/src/ctr_logging.c
+@@ -1132,6 +1132,11 @@ static int validate_and_lock_rotation(int *parent_fd)
+ 
+ 	if (!validate_fd_path_security(old_fd, k8s_log_path)) {
+ 		nwarnf("File descriptor security validation failed");
++		lock_info.l_type = F_UNLCK;
++		if (fcntl(old_fd, F_SETLK, &lock_info) == -1)
++			nwarnf("Failed to unlock log file: %m");
++		close(*parent_fd);
++		*parent_fd = -1;
+ 		return -1;
+ 	}
+ 
+@@ -1160,6 +1165,7 @@ static int setup_rotation_files(int parent_fd, char **temp_path, char **backup_p
+ /* Simplified thread-safe rotation with file locking */
+ static void rotate_k8s_file(void)
+ {
++	struct flock unlock = {.l_type = F_UNLCK, .l_whence = SEEK_SET, .l_start = 0, .l_len = 0};
+ 	int parent_fd = -1;
+ 	_cleanup_free_ char *temp_path = NULL;
+ 	_cleanup_free_ char *backup_path = NULL;
+@@ -1178,7 +1184,6 @@ static void rotate_k8s_file(void)
+ 	}
+ 
+ 	/* Atomic state update */
+-	struct flock unlock = {.l_type = F_UNLCK};
+ 	fcntl(old_fd, F_SETLK, &unlock);
+ 	close(old_fd);
+ 
+@@ -1190,8 +1195,8 @@ static void rotate_k8s_file(void)
+ cleanup:
+ 	if (parent_fd >= 0)
+ 		close(parent_fd);
+-	unlock.l_type = F_UNLCK;
+-	fcntl(old_fd, F_SETLK, &unlock);
++	if (fcntl(old_fd, F_SETLK, &unlock) == -1)
++		nwarnf("Failed to unlock log file: %m");
+ }
+ 
+ /* reopen the k8s log file fd.  */
