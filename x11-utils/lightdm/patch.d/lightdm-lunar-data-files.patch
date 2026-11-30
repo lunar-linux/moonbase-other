@@ -1,5 +1,5 @@
---- ./data/Makefile.am.orig	2018-02-13 05:27:04.000000000 +0200
-+++ ./data/Makefile.am	2018-03-27 06:24:31.309074037 +0300
+--- a/data/Makefile.am
++++ b/data/Makefile.am
 @@ -1,6 +1,3 @@
 -initdir = ${sysconfdir}/init
 -dist_init_DATA = init/lightdm.conf
@@ -7,7 +7,15 @@
  confdir = $(sysconfdir)/lightdm
  dist_conf_DATA = lightdm.conf users.conf keys.conf
  
-@@ -15,18 +12,6 @@
+@@ -8,25 +5,11 @@
+ dist_dbusconf_DATA = org.freedesktop.DisplayManager.conf
+ 
+ pamdir = $(sysconfdir)/pam.d
+-dist_pam_DATA = pam/lightdm \
+-                pam/lightdm-autologin \
+-                pam/lightdm-greeter
++dist_pam_DATA = pam/lightdm-greeter
+ 
  completionsdir = $(datadir)/bash-completion/completions
  dist_completions_DATA = bash-completion/dm-tool bash-completion/lightdm
  
@@ -26,3 +34,11 @@
  accountsservice_interface = org.freedesktop.DisplayManager.AccountsService.xml
  
  dbusdir = $(datadir)/dbus-1/interfaces
+@@ -46,5 +29,5 @@
+ dist_man1_MANS = dm-tool.1 \
+                  lightdm.1
+ 
+-EXTRA_DIST = apparmor/lightdm-guest-session.in $(polkit_in_files)
+-CLEANFILES = lightdm-guest-session $(polkit_DATA)
++EXTRA_DIST = $(polkit_in_files)
++CLEANFILES = $(polkit_DATA)

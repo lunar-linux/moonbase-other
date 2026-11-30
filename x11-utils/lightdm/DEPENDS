@@ -2,26 +2,41 @@ depends glib-2
 depends libgcrypt
 depends Linux-PAM
 depends polkit
-depends itstool
 depends libX11
 depends libxcb
 depends libXdmcp
 depends libxklavier
 depends intltool
-
-optional_depends qt5 \
-                 "--enable-liblightdm-qt5" \
-                 "--disable-liblightdm-qt5" \
-                 "Enable library for qt5 based greeters"
-
-optional_depends gtk-doc \
-                 "--enable-gtk-doc" \
-                 "--disable-gtk-doc" \
-                 "For building documentation" \
-                 "n"
+depends itstool
+depends gtk-doc
+depends yelp-tools
 
 optional_depends gobject-introspection \
                  "--enable-introspection" \
                  "--disable-introspection" \
                  "Enable gobject-introspection" \
                  "y"
+
+optional_depends vala \
+                 "--enable-vala" \
+                 "--disable-vala" \
+                 "for Vala bindings (requires gobject-introspection)" \
+                 "n"
+
+optional_depends qt5 \
+                 "--enable-liblightdm-qt5" \
+                 "--disable-liblightdm-qt5" \
+                 "Enable library for qt5 based greeters" \
+                 "n"
+
+optional_depends qt6-base \
+                 "--enable-liblightdm-qt6" \
+                 "--disable-liblightdm-qt6" \
+                 "Enable library for qt6 based greeters" \
+                 "n"
+
+optional_depends accountsservice \
+                 "" \
+                 "" \
+                 "for user list, language and session defaults at runtime" \
+                 "n"

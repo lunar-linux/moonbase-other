@@ -1,21 +1,18 @@
           MODULE=lightdm
          VERSION=1.33.1
           SOURCE=$MODULE-$VERSION.tar.xz
-      SOURCE_URL=https://github.com/CanonicalLtd/lightdm/releases/download/$VERSION/
+      SOURCE_URL=https://github.com/canonical/lightdm/releases/download/$VERSION/
       SOURCE_VFY=sha256:1a3ca2fea2c97065d85d989048a30fc4148fd0eaf94cffd683f0b3f389fe1ed0
-        WEB_SITE=http://www.freedesktop.org/wiki/Software/LightDM
+        WEB_SITE=https://github.com/canonical/lightdm
          ENTERED=20121231
-         UPDATED=20261126
+         UPDATED=20261201
            SHORT="A light, fast, extensible and multi-desktop display manager"
 
-cat <<EOF
-LightDM is a cross-desktop display manager that aims is to be the standard
-display manager for the X.org X server. The motivation for this project is
-there have been many new display managers written since XDM (often based on
-the XDM source). The main difference between these projects is in the GUIs
-(e.g. different toolkits) and performance - this could be better accomplished
-with a common display manager that allows these differences.
-t have a well-defined greeter API allowing multiple GUIs Support for all
-display manager use cases, with plugins where appropriate Low code complexity
-Fast performance
+cat << EOF
+LightDM is a cross-desktop display manager. Its key features are a
+well-defined greeter API that allows multiple greeter user interfaces,
+support for all display manager use cases (local and remote sessions,
+user switching, guest sessions and autologin), low code complexity and
+fast performance. LightDM itself has no user interface, a greeter such
+as lightdm-gtk-greeter has to be installed as well.
 EOF
