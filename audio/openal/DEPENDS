@@ -1,10 +1,8 @@
 depends cmake
 depends git
 
-optional_depends alsa-lib   "" "" "for alsa-lib support"
-optional_depends pulseaudio "" "" "for pulseaudio support"
-optional_depends jack2      "" "" "for jack audio mixer support"
-optional_depends portaudio  "" "" "for portaudio support"
-optional_depends libsndfile "" "" "for sound files support"
-optional_depends fluidsynth "" "" "for fluidsynth support"
-optional_depends SDL2       "" "" "for SDL 2.x support"
+optional_depends alsa-lib   "" "-DALSOFT_BACKEND_ALSA=OFF" "for alsa-lib support"
+optional_depends pulseaudio "" "-DALSOFT_BACKEND_PULSEAUDIO=OFF" "for pulseaudio support"
+optional_depends jack2      "" "-DALSOFT_BACKEND_JACK=OFF" "for jack audio mixer support"
+optional_depends portaudio  "" "-DALSOFT_BACKEND_PORTAUDIO=OFF" "for portaudio support"
+optional_depends SDL3       "" "-DALSOFT_BACKEND_SDL3=OFF" "for SDL 3.x support"
