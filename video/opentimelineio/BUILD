@@ -1,7 +1,6 @@
 export CXXFLAGS+=" -I/usr/include/Imath"
 
-OPTS+=" -DMZ_ZLIB_FLAVOR=zlib \
-        -DBUILD_TESTING=OFF \
+OPTS+=" -DBUILD_TESTING=OFF \
         -DOTIO_FIND_IMATH=ON \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
