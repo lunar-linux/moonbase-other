@@ -1,11 +1,9 @@
 default_pre_build &&
 
-if module_installed gtk+-3; then
-  # Disable pager plugin as it breaks panel layout with GTK+ 3
-  # https://sourceforge.net/p/lxde/bugs/773/
-  sedit '/pager.c/d' plugins/Makefile.am &&
-  sedit '/STATIC_PAGER/d' src/private.h &&
-  sedit 's/libwnck-3.0//' configure.ac
-fi &&
+# Disable pager plugin as it breaks panel layout with GTK+-3
+# https://sourceforge.net/p/lxde/bugs/773/
+sedit '/pager.c/d' plugins/Makefile.am &&
+sedit '/STATIC_PAGER/d' src/private.h &&
+sedit 's/libwnck-3.0//' configure.ac
 
 autoreconf -fi

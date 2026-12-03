@@ -3,10 +3,8 @@ depends lxmenu-data
 depends menu-cache
 depends libfm
 depends intltool
-
-optional_depends keybinder3 "--enable-gtk3" "" "for GTK+ 3.x support -${PROBLEM_COLOR} choose this option or keybinder (for gtk+-2), not both" "y"
-optional_depends libwnck3   "" "" "for GTK+ 3.x support -${PROBLEM_COLOR} choose this option or libwnck (for gtk+-2), not both" "y"
+depends libwnck3
+depends keybinder3
 
 optional_depends wireless_tools "" "" "for netstat plugin"
-
-optional_depends docbook-xsl "" "" "for documentation install" "n"
+optional_depends docbook-xsl    "" "" "for documentation install" "n"
