@@ -5,7 +5,6 @@ depends perl
 depends xapian-core
 depends fmt
 depends spdlog
-depends clang
 
 optional_depends ghostscript "" "" "Formulas support"
 optional_depends graphviz    "" "" "Graphs support"
@@ -13,3 +12,4 @@ optional_depends texlive     "" "" "LaTeX, Postscript and PDF output"
 
 optional_depends sqlite  "-Duse_sys_sqlite3=ON" "-Duse_sys_sqlite3=OFF"  "${PROBLEM_COLOR}if yes use system${DEFAULT_COLOR}"
 optional_depends qt6-svg "-Dbuild_wizard=ON"    "-Dbuild_wizard=OFF"     "Build the wizard" "n"
+optional_depends clang   "-Duse_libclang=ON"    "-Duse_libclang=OFF"     "for clang assisted C/C++ parsing" "n"

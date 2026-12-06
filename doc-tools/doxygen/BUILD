@@ -3,10 +3,6 @@ if in_depends $MODULE qt6-base; then
   OPTS+=" -Dforce_qt=Qt6"
 fi &&
 
-if module_installed llvm; then
-  OPTS+=" -Duse_libclang=ON"
-fi &&
-
 OPTS+=" -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_LIBDIR=lib \
@@ -20,6 +16,4 @@ cmake -B $MODULE-$VERSION -S . -G Ninja $OPTS &&
 cmake --build $MODULE-$VERSION &&
 
 prepare_install &&
-cmake --install $MODULE-$VERSION &&
-
-default_cmake_build
+cmake --install $MODULE-$VERSION
