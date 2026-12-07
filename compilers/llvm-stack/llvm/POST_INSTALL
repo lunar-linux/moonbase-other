@@ -1,4 +1,5 @@
-if module_installed lld; then
-  lin -c lld
+if !module_installed clang; then
+  if module_installed lld; then
+    lin -c lld
+  fi
 fi
-
