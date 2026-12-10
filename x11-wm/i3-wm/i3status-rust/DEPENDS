@@ -14,10 +14,5 @@ optional_depends lm_sensors      "" "" "for the temperature block"
 optional_depends speedtest-cli   "" "" "for the speedtest block"
 optional_depends powerline-fonts "" "" "for the themes using the Powerline arrow char" "y"
 
-if in_depends $MODULE alsa-utils; then
-   depends pulseaudio
-   depends libogg
-   depends libvorbis
-   depends libsndfile
-fi
+optional_depends_requires alsa-utils pulseaudio libogg libvorbis libsndfile
 
