@@ -4,22 +4,7 @@ depends libevent
 depends protobuf
 depends cmake
 
-optional_depends db \
-                 "--with-incompatible-bdb --enable-wallet" \
-                 "--disable-wallet" \
-                 "build wallet support despite incompatible licenses"
-
-optional_depends qt5 \
-                 "--with-gui=qt5" \
-                 "--with-gui=no" \
-                 "build bitcoin-qt interface (say no to dbus and qrencode if you say no here)" n
-
-optional_depends dbus \
-                 "--with-qtdbus" \
-                 "--without-qtdbus" \
-                 "for notification support"
-
-optional_depends qrencode \
-                 "--with-qrencode" \
-                 "--without-qrencode" \
-                 "for QRCode generator"
+# Bitcoin Core 32.x dropped every autotools switch: the Berkeley DB wallet
+# backend is gone (SQLite only), qrencode and Qt D-Bus notifications are
+# auto-detected, and the Qt GUI would need Qt6, which moonbase does not carry
+# yet, so BUILD always configures with -DBUILD_GUI=OFF.
