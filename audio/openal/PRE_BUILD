@@ -1,0 +1,7 @@
+default_pre_build &&
+
+# GCC16's libstdc++ headers use undefined __cpp_lib_* macros in #if
+# expressions. openal-soft forces -Werror=undef (unless ALSOFT_WERROR=ON)
+# so those headers fail to compile. Relax that specific warning to an
+# ordinary warning instead of flipping on the global -Werror.
+sedit 's/-Werror=undef/-Wno-error=undef/g' CMakeLists.txt
