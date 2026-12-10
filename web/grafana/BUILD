@@ -1,5 +1,4 @@
 
-go mod init &&
 export GO111MODULE=on
 export GOPROXY=https://proxy.golang.org
 export GOSUMDB=sum.golang.org 
@@ -16,8 +15,9 @@ sed -ri 's,^(\s*logs\s*=).*,\1 /var/log/grafana,' conf/defaults.ini &&
 
 make gen-go &&
 
-go run build.go setup &&
-go run build.go build &&
+# Grafana 13 removed build.go; the Makefile targets replace the old
+# `go run build.go setup && go run build.go build` invocations.
+make build-go &&
 
 #Using this causes the build to fail on many yarn related files erroring out
 #with; ERR_IMPORT_ASSERTION_TYPE_MISSING
@@ -31,7 +31,7 @@ prepare_install &&
 
 add_priv_user grafana:grafana -d /var/lib/grafana &&
 
-install -Dm755 bin/linux-amd64/grafana-server /usr/sbin/grafana-server &&
+install -Dm755 bin/linux/amd64/grafana /usr/sbin/grafana-server &&
 install -dm750 -o grafana -g grafana /var/lib/grafana &&
 install -Dm640 -o root -g grafana conf/defaults.ini /var/lib/grafana/conf/defaults.ini &&
 install -dm755  /usr/share/grafana &&
