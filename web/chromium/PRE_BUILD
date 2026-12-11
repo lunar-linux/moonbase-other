@@ -77,7 +77,11 @@ local _flags=(
   'clang_use_chrome_plugins=false'
   "clang_version=\"$_clang_version\""
   'chrome_pgo_phase=0'
-  'v8_metagen_libclang_so="/usr/lib/libclang.so"'
+  # V8's metagen needs both v8_metagen_libclang_so and
+  # v8_metagen_libclang_bindings_dir, or neither (v8/BUILD.gn asserts that
+  # they are set together). On x86_64 the source tarball ships the prebuilt
+  # llvm-libclang package, so leave both unset instead of pointing only at
+  # the system libclang, which also mismatches clang_version.
   # System clang's LLVM cannot verify LLVM-24 bitcode emitted by Chromium's
   # bundled Rust (linker-plugin-LTO needs matched LLVM versions). Disable
   # ThinLTO/CFI so Rust emits native code (-Cembed-bitcode=no) instead of
@@ -104,7 +108,25 @@ fi &&
 
 export CHROMIUM_HOME=/usr/lib/$MODULE &&
 
-gn gen out/Release --args="${_flags[*]}" &&
+# Chromium ships its own gn under buildtools/, which always matches this exact
+# source tree. The system gn may be too old and reject new dotfile variables:
+# Lunar's /usr/bin/gn (0.2223.6e8e0d6d) reports "Assignment had no effect" for
+# allow_circular_includes_from_allowlist, which needs GN >= 0.20260928, and Qt's
+# gn 6.140 is even older. Prefer the bundled one.
+if [ -f buildtools/linux64/gn ]; then
+  chmod +x buildtools/linux64/gn 2>/dev/null || true
+  GN="$PWD/buildtools/linux64/gn"
+else
+  GN="$(command -v gn)"
+  # Fall back to the system gn, silencing the unused-variable error for the
+  # dotfile variable that only newer gn consumes.
+  if grep -q '^allow_circular_includes_from_allowlist' .gn && \
+     ! grep -q 'not_needed.*allow_circular_includes_from_allowlist' .gn; then
+    printf '\n# Lunar: consumed only by newer gn.\nnot_needed([ "allow_circular_includes_from_allowlist" ])\n' >> .gn
+  fi
+fi &&
+echo "using gn: $GN ($("$GN" --version 2>&1 | head -1))" >&2 &&
+"$GN" gen out/Release --args="${_flags[*]}" &&
 
 # Chromium 158 hardcodes clang_version=24 (build/toolchain/toolchain.gni) and
 # the LLVM >= 19 per-target compiler-rt layout, so GN expects:
