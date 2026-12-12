@@ -5,6 +5,8 @@ fi &&
 OPTS+=" --without-libwrap"
 #CFLAGS+=" -I/usr/include/tirpc"
 LDFLAGS+=" -ltirpc"
+# GCC 15 defaults to C23, where xinetd's "void (*)()" handler pointers take no args
+export CFLAGS+=" -std=gnu17"
 
 default_config &&
 mkdir -p /var/log/xinetd /etc/xinetd &&
