@@ -1,5 +1,4 @@
 # Bootstrap without downloading build dependencies through pip
-cd "$SOURCE_DIRECTORY" &&
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 &&
 
 wheel_dir=$(mktemp -d "$PWD/.lss-wheel.XXXXXX") &&

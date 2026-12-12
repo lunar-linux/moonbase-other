@@ -1,5 +1,4 @@
 # Use Lunar-managed build dependencies, without build isolation
-cd "$SOURCE_DIRECTORY" &&
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 &&
 
 wheel_dir=$(mktemp -d "$PWD/.lss-wheel.XXXXXX") &&
