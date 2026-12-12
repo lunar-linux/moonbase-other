@@ -10,10 +10,11 @@ depends libXfixes
 depends libdbusmenu-gtk3
 depends vala
 depends unicode-character-database
+depends shaderc
 
 optional_depends gtk+-4 \
                  "--enable-gtk4" \
-                 "" \
+                 "--disable-gtk4" \
                  "build GTK 4.x im module"
 
 optional_depends gtk+-3 \
