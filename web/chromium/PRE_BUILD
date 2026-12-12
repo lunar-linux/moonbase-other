@@ -4,16 +4,15 @@ default_pre_build &&
 sed -i 's/OFFICIAL_BUILD/GOOGLE_CHROME_BUILD/' tools/generate_shim_headers/generate_shim_headers.py &&
 
 # https://crbug.com/893950
-  sed -i -e 's/\<xmlMalloc\>/malloc/' -e 's/\<xmlFree\>/free/' \
+  sed -i -e 's/\<xmlMalloc\>/malloc/' -e 's/\<xmlFree\>/free/' -e '1i #include <cstdlib>' \
     third_party/blink/renderer/core/xml/*.cc \
     third_party/blink/renderer/core/xml/parser/xml_document_parser.cc \
-    third_party/libxml/chromium/*.cc \
-    third_party/maldoca/src/maldoca/ole/oss_utils.h &&
+    third_party/libxml/chromium/*.cc &&
 
 # Build now requires nodejs
 mkdir -p third_party/node/linux/node-linux-x64/bin &&
-ln -s /usr/bin/node third_party/node/linux/node-linux-x64/bin/node &&
-ln -s /usr/bin/java third_party/jdk/current/bin/ &&
+ln -sf /usr/bin/node third_party/node/linux/node-linux-x64/bin/node &&
+ln -sf /usr/bin/java third_party/jdk/current/bin/ &&
 
 # Google API keys (see http://www.chromium.org/developers/how-tos/api-keys)
 # The keys below are for Lunar Linux use ONLY. If you are maintaining chromium for
@@ -22,65 +21,77 @@ google_api_key=AIzaSyDhObDIVsBGV5fleLgLq6ZpfKldIVMvrG4 &&
 google_default_client_id=1081365520390-t7vsmo6kde87fvbjoue2ea412vsjkvu0.apps.googleusercontent.com &&
 google_default_client_secret=mz6fvViZFucQ5QVggWaqOjYX &&
 
-# Remove bundled libraries, we will use system provided ones instead (using arch's approach)
+# Remove bundled libraries, we will use system provided ones instead (using arch's approach).
+# Note: re2/jsoncpp/snappy/woff2/icu/libaom/libpng are NOT unbundled: they need libstdc++,
+# which is incompatible with use_custom_libcxx=true (Arch 158 comments these out too).
 local _libs &&
-_libs=(brotli dav1d fontconfig freetype flac jsoncpp libaom libavif libpng woff2 libxml libxslt libwebp re2 icu opus zlib snappy harfbuzz-ng) &&
+_libs=(brotli dav1d fontconfig freetype flac libxml libxslt libwebp opus zlib) &&
 for _lib in ${_libs[@]}; do
-  find "third_party/$_lib" -type f \
-       \! -path "third_party/$_lib/chromium/*" \
-       \! -path "third_party/$_lib/google/*" \
-       \! -path "third_party/yasm/run_yasm.py" \
-       \! -path "third_party/harfbuzz-ng/utils/hb_scoped.h" \
-       \! -regex '.*\.\(gn\|gni\|isolate\)' \
-       -delete
+  if [ -d "third_party/$_lib" ]; then
+    find "third_party/$_lib" -type f \
+         \! -path "third_party/$_lib/chromium/*" \
+         \! -path "third_party/$_lib/google/*" \
+         \! -path "third_party/yasm/run_yasm.py" \
+         \! -regex '.*\.\(gn\|gni\|isolate\)' \
+         -delete
+  fi
 done &&
 
 ./build/linux/unbundle/replace_gn_files.py --system-libraries "${_libs[@]}" &&
-
-pushd third_party/ffmpeg &&
-chromium/scripts/build_ffmpeg.py linux x64 --branding Chrome
-chromium/scripts/copy_config.sh
-chromium/scripts/generate_gn.py
-popd &&
 
 export CC=clang &&
 export CXX=clang++ &&
 export AR=llvm-ar &&
 export NM=nm &&
+# Chromium 158 Rust bindings use nightly features with a stable system rustc
+export RUSTC_BOOTSTRAP=1 &&
 
-#gnome_keyring is depreciated hence its set to false below.
-#pseudolocales is only for testing, set to false
-#If compiling on AMD then add devtools_skip_typecheck=false, don't have such
-#a system to test.
+# Detect the real system clang version so GN uses the matching resource-dir
+# path instead of its hardcoded clang_version=24.
+_clang_version="$(clang --version | grep -m1 version | sed 's/.* \([0-9]\+\).*/\1/')" &&
+echo "toolchain: clang=$_clang_version" >&2 &&
+
+# GN flags aligned with the current Chromium 158 build (cf. Arch Linux PKGBUILD).
+# Removed args that no longer exist in 158: enable_nacl, use_gnome_keyring,
+# use_gold, enable_pseudolocales, gtk_version.
 local _flags=(
-  'clang_base_path="/usr"'
-  'chrome_pgo_phase=0'
-  'blink_symbol_level=0'
-  'is_debug=false'
-  'is_component_build=false'
-  'is_official_build=true'
-  'v8_symbol_level=0'
   'custom_toolchain="//build/toolchain/linux/unbundle:default"'
   'host_toolchain="//build/toolchain/linux/unbundle:default"'
-  'icu_use_data_file=false'
-  'clang_use_chrome_plugins=false'
+  'is_official_build=true'
+  'is_debug=false'
+  'is_component_build=false'
+  'symbol_level=0'
+  'blink_symbol_level=0'
+  'v8_symbol_level=0'
   'treat_warnings_as_errors=false'
   'fatal_linker_warnings=false'
-  'ffmpeg_branding="Chrome"'
-  'proprietary_codecs=true'
-  'use_gnome_keyring=false'
-  'use_system_libffi=true'
-  'use_sysroot=false'
-  'use_gold=false'
-  'use_custom_libcxx=false'
   'disable_fieldtrial_testing_config=true'
   'blink_enable_generated_code_formatting=false'
+  'ffmpeg_branding="Chrome"'
+  'proprietary_codecs=true'
+  'use_system_libffi=true'
+  'use_sysroot=false'
+  'use_custom_libcxx=true'
+  'use_clang_modules=false'
+  'clang_base_path="/usr"'
+  'clang_use_chrome_plugins=false'
+  "clang_version=\"$_clang_version\""
+  'chrome_pgo_phase=0'
+  # V8's metagen needs both v8_metagen_libclang_so and
+  # v8_metagen_libclang_bindings_dir, or neither (v8/BUILD.gn asserts that
+  # they are set together). On x86_64 the source tarball ships the prebuilt
+  # llvm-libclang package, so leave both unset instead of pointing only at
+  # the system libclang, which also mismatches clang_version.
+  # System clang's LLVM cannot verify LLVM-24 bitcode emitted by Chromium's
+  # bundled Rust (linker-plugin-LTO needs matched LLVM versions). Disable
+  # ThinLTO/CFI so Rust emits native code (-Cembed-bitcode=no) instead of
+  # bitcode; this removes the verifier path entirely, no extra toolchain needed.
+  'use_thin_lto=false'
+  'is_cfi=false'
   'enable_hangout_services_extension=true'
   'enable_widevine=true'
-  'enable_pseudolocales=false'
-  'enable_nacl=false'
-  'gtk_version=3'
-  'symbol_level=0'
+  # remoting unconditionally pkg-configs libpipewire-0.3; disable remote-desktop host
+  'enable_remoting=false'
   "google_api_key=\"${google_api_key}\""
   "google_default_client_id=\"${google_default_client_id}\""
   "google_default_client_secret=\"${google_default_client_secret}\""
@@ -97,4 +108,73 @@ fi &&
 
 export CHROMIUM_HOME=/usr/lib/$MODULE &&
 
-gn gen out/Release --args="${_flags[*]}"
+# Chromium ships its own gn under buildtools/, which always matches this exact
+# source tree. The system gn may be too old and reject new dotfile variables:
+# Lunar's /usr/bin/gn (0.2223.6e8e0d6d) reports "Assignment had no effect" for
+# allow_circular_includes_from_allowlist, which needs GN >= 0.20260928, and Qt's
+# gn 6.140 is even older. Prefer the bundled one.
+if [ -f buildtools/linux64/gn ]; then
+  chmod +x buildtools/linux64/gn 2>/dev/null || true
+  GN="$PWD/buildtools/linux64/gn"
+else
+  GN="$(command -v gn)"
+  # Fall back to the system gn, silencing the unused-variable error for the
+  # dotfile variable that only newer gn consumes.
+  if grep -q '^allow_circular_includes_from_allowlist' .gn && \
+     ! grep -q 'not_needed.*allow_circular_includes_from_allowlist' .gn; then
+    printf '\n# Lunar: consumed only by newer gn.\nnot_needed([ "allow_circular_includes_from_allowlist" ])\n' >> .gn
+  fi
+fi &&
+echo "using gn: $GN ($("$GN" --version 2>&1 | head -1))" >&2 &&
+"$GN" gen out/Release --args="${_flags[*]}" &&
+
+# Chromium 158 hardcodes clang_version=24 (build/toolchain/toolchain.gni) and
+# the LLVM >= 19 per-target compiler-rt layout, so GN expects:
+#   /usr/lib/clang/24/lib/x86_64-unknown-linux-gnu/libclang_rt.builtins.a
+# Distro clang usually ships the legacy flat layout instead:
+#   /usr/lib/clang/<ver>/lib/linux/libclang_rt.builtins-x86_64.a
+# Locate the real archive and symlink it to every path GN/ninja will ask for.
+# Layout- and version-agnostic.
+_clang_ver="$(clang -print-file-name=libclang_rt.builtins-x86_64.a 2>/dev/null)"
+_clang_rdir="$(clang -print-resource-dir 2>/dev/null || true)"
+echo "compiler-rt probe: resource-dir=$_clang_rdir print-file-name=$_clang_ver" >&2
+_real="$(find /usr/lib/clang /usr/lib/llvm* /usr/local/lib/clang $_clang_rdir \
+           -type f -name 'libclang_rt.builtins*.a' 2>/dev/null | grep -E 'x86_64' | head -1)"
+if [ -z "$_real" ]; then
+  _real="$(find /usr/lib/clang /usr/lib/llvm* /usr/local/lib/clang $_clang_rdir \
+             -type f -name 'libclang_rt.builtins*.a' 2>/dev/null | head -1)"
+fi
+echo "compiler-rt real archive: $_real" >&2
+if [ -n "$_real" ]; then
+  # GN hardcodes version 24; cover both the new per-target and legacy layouts,
+  # and also the actual detected version, so ninja's implicit dep resolves.
+  for _v in 24 $(basename "$_clang_rdir" 2>/dev/null); do
+    [ -n "$_v" ] || continue
+    for _d in x86_64-unknown-linux-gnu linux; do
+      _dst="/usr/lib/clang/$_v/lib/$_d/libclang_rt.builtins.a"
+      if [ ! -e "$_dst" ]; then
+        mkdir -p "$(dirname "$_dst")" && ln -sf "$_real" "$_dst" && \
+          echo "compiler-rt linked: $_dst -> $_real" >&2
+      fi
+    done
+  done
+else
+  echo "WARNING: no libclang_rt.builtins*.a found; linker may fail" >&2
+fi &&
+
+# Same hardcoded clang_version=24 also makes GN expect builtin headers at
+# /usr/lib/clang/24/include/ (e.g. stddef.h), but distro clang ships them
+# under the real resource dir (/usr/lib/clang/<ver>/include). Bridge it.
+if [ -n "$_clang_rdir" ] && [ -d "$_clang_rdir/include" ]; then
+  for _v in 24 $(basename "$_clang_rdir" 2>/dev/null); do
+    [ -n "$_v" ] || continue
+    [ "$_v" = "$(basename "$_clang_rdir")" ] && continue
+    _hdr="/usr/lib/clang/$_v/include"
+    if [ ! -e "$_hdr" ]; then
+      mkdir -p "$(dirname "$_hdr")" && ln -sfn "$_clang_rdir/include" "$_hdr" && \
+        echo "clang headers linked: $_hdr -> $_clang_rdir/include" >&2
+    fi
+  done
+else
+  echo "WARNING: clang builtin include dir not found at $_clang_rdir/include" >&2
+fi || true

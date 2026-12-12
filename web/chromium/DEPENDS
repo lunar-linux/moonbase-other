@@ -16,7 +16,6 @@ depends libwebp
 depends gtk+-3
 depends flac
 depends nss
-depends libgnome-keyring
 depends harfbuzz
 depends pango
 depends speex
@@ -25,11 +24,19 @@ depends libexif
 depends speech-dispatcher
 depends git
 depends node
+depends rustc
+depends rust-bindgen
 depends json-glib
 depends opus
 depends icu4c
 depends snappy
 depends lld
+# Chromium 158's clang toolchain always links compiler-rt's builtins
+# (build/config/compiler/BUILD.gn adds //build/config/clang:compiler_builtins
+# whenever is_clang, independent of use_custom_libcxx). Lunar's clang 23
+# installs builtins under /usr/lib/clang/23/lib/linux/, so the module must be
+# present; PRE_BUILD symlinks them to the version-24 path GN hardcodes.
+depends compiler-rt
 depends fontconfig
 #Disable for now
 #depends ffmpeg
