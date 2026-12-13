@@ -1,4 +1,9 @@
-export RUSTFLAGS='-A hidden_glob_reexports'
+export RUSTFLAGS='-A hidden_glob_reexports -C lto=off'
+
+# Upstream release profile enables fat LTO; linking the influxdb3 binary
+# with -C lto=fat exhausts memory in the CI container and rustc is killed.
+# Disable LTO (RUSTFLAGS lto=off is applied last and wins) to let the link
+# complete.
 
 # influxdb3_process/build.rs embeds the git commit at build time and panics with
 # "attempting to embed empty git hash" when the source is a plain tarball instead
