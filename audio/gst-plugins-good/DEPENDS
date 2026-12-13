@@ -2,10 +2,10 @@ depends bzip2
 depends zlib
 depends gst-plugins-base
 
+optional_depends gdk-pixbuf "-D gdk-pixbuf=enabled" "" "for GDK pixbuf support"
 optional_depends cairo      "-D cairo=enabled"      "" "for the cairo graphics plugin"
 optional_depends flac       "-D flac=enabled"       "" "for the FLAC audio codec plugin"
 optional_depends %JPEG      "-D jpeg=enabled"       "" "for the JPEG image plugin"
-optional_depends libdv      "-D dv=enabled"         "" "for the DV/Video decoder plugin"
 optional_depends libpng     "-D png=enabled"        "" "for the PNG image plugin"
 optional_depends speex      "-D speex=enabled"      "" "for the Speex sound plugin"
 optional_depends taglib     "-D taglib=enabled"     "" "for the taglib ID3v2 tag writer plugin"
@@ -18,6 +18,6 @@ optional_depends libvpx     "-D vpx=enabled"        "" "for VPX decoder support"
 optional_depends libshout   "-D shout2=enabled"     "" "for icecast support"
 optional_depends v4l-utils  "-D v4l2=enabled"       "" "for Video 4 Linux support"
 optional_depends libavc1394 "-D dv1394=enabled"     "" "for AV/C FireWare devices support"
-optional_depends gdk-pixbuf "-D gdk-pixbuf=enabled" "" "for GDK pixbuf support"
+optional_depends libdv      "-D dv=enabled"         "" "for the DV/Video decoder plugin"
 
 # gtk+-3 and qt6 are circular depends
