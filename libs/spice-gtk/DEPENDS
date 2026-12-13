@@ -9,6 +9,12 @@ depends spice-protocol
 depends intltool
 depends meson
 
+optional_depends gobject-introspection \
+                 "-Dintrospection=enabled" \
+                 "-Dintrospection=disabled" \
+                 "for object introspection support" \
+                 "y"
+
 optional_depends libjpeg-turbo \
                  "-Dbuiltin-mjpeg=true" \
                  "-Dbuiltin-mjpeg=false" \
@@ -55,9 +61,3 @@ optional_depends gtk-doc \
                  "-Dgtk_doc=disabled" \
                  "for building documentation" \
                  "n"
-
-optional_depends gobject-introspection \
-                 "-Dintrospection=enabled" \
-                 "-Dintrospection=disabled" \
-                 "for object introspection support" \
-                 "y"
