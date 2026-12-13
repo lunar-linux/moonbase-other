@@ -1,14 +1,12 @@
           MODULE=python-pybluez
          VERSION=0.23
+         _commit=4d46ce14d9e888e3b0c65d5d3ba2a703f8e5e861
           SOURCE=$MODULES-$VERSION.tar.gz
- SOURCE_URL_FULL=https://github.com/pybluez/pybluez/archive/refs/tags/$VERSION.tar.gz
-SOURCE_DIRECTORY=$BUILD_DIRECTORY/pybluez-$VERSION
-      SOURCE_VFY=sha256:2c5234a27d8bd560c65eee73d0b72e65ddfdf018b256b4eccab0680d577db1d5
+ SOURCE_URL_FULL=git+https://github.com/pybluez/pybluez:$_commit
+#      SOURCE_VFY=sha256:2c5234a27d8bd560c65eee73d0b72e65ddfdf018b256b4eccab0680d577db1d5
         WEB_SITE=https://pybluez.github.io/
-            TYPE=python3
          ENTERED=20170408
-         UPDATED=20211211
-        REPLACES=pybluez
+         UPDATED=20261213
            SHORT="Python wrapper for the BlueZ Bluetooth stack"
 
 cat << EOF
