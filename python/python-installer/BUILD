@@ -1,5 +1,4 @@
-python -m build -w &&
+python -m build --wheel --skip-dependency-check &&
 
 prepare_install &&
-
-python -m installer --overwrite-existing --destdir=/ dist/*.whl
+PYTHONPATH=src python -m installer -d / dist/*.whl
