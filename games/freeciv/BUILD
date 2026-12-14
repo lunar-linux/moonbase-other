@@ -1,5 +1,5 @@
-OPTS+=" -Dsyslua=true \
-        -Dclients=gtk4 \
-        -Dfcmp=gtk4,cli"
+OPTS+=" -Dclients=gtk4 \
+        -Dfcmp=gtk4,cli \
+        -Dtools=manual,ruleup"
 
 default_meson_build
