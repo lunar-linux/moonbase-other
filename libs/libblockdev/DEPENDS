@@ -1,5 +1,6 @@
 depends ndctl
 depends libbytesize
+depends gobject-introspection
 
 optional_depends xfsprogs   "" "" "for XFS support"
 optional_depends dosfstools "" "" "for ms-dos filesystem support"
@@ -13,8 +14,3 @@ optional_depends libnvme     "--with-nvme"    "--without-nvme"   "for nvme suppo
 optional_depends volume_key  "--with-escrow"  "--without-escrow" "for volume key support"
 
 optional_depends smartmontools "--with-smartmontools" "--without-smartmontools" "for monitoring of storage" n
-
-optional_depends gobject-introspection \
-                 "--enable-introspection" \
-                 "--disable-introspection" \
-                 "for object introspection${PROBLEM_COLOR} Say no for now${DEFAULT_COLOR}"
