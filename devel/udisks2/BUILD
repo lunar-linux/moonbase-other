@@ -1,4 +1,5 @@
 OPTS+=" --disable-man \
-        --disable-static"
+        --disable-static \
+        --enable-introspection=yes"
 
 default_build
