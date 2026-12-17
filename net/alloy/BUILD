@@ -7,16 +7,15 @@ export CGO_CPPFLAGS="${CPPFLAGS}"
 export CGO_CFLAGS="${CFLAGS}"
 export CGO_CXXFLAGS="${CXXFLAGS}"
 export GOFLAGS="-buildmode=pie -trimpath -modcacherw"
-export GO_TAGS="netgo promtail_journal_enabled"
+# Same tags as upstream's release builds. Alloy embeds its UI with
+# embedalloyui now (1.12.1 used builtinassets), which now only switches on
+# Prometheus' web/ui embedding: that needs generated assets ("undefined:
+# EmbedFS").
+export GO_TAGS="netgo embedalloyui promtail_journal_enabled"
 
-# Build UI first
-cd internal/web/ui &&
-npm install &&
-npm run build &&
-cd ../../.. &&
-
-# Build alloy binary
-make alloy &&
+# "make alloy" builds the UI itself (npm ci && npm run build). VERSION is
+# normally read from git, which a release tarball doesn't have.
+make VERSION=v$VERSION alloy &&
 
 prepare_install &&
 
