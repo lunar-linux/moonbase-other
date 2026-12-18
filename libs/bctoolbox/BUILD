@@ -6,7 +6,7 @@ OPTS+=" -DCMAKE_INSTALL_PREFIX=/usr \
         -DDTLS_SRTP_AVAILABLE=ON \
         -DENABLE_OPENSSL=ON \
         -DENABLE_MBEDTLS=OFF \
-        -Wno-dev"
+        -Wno-author"
 
 export CFLAGS="-I/usr/include/mbedtls2"
 export LDFLAGS="-Wl,-rpath,/usr/lib/mbedtls2"

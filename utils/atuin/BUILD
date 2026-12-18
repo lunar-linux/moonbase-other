@@ -1,4 +1,5 @@
-cargo build --release --all-features &&
+cargo build --release --locked --no-default-features \
+  --features client,sync,clipboard,check-update,daemon,pty-proxy &&
 
 # Generate and install shell completions
 mkdir -p completions &&

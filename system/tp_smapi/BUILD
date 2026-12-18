@@ -1,18 +1,22 @@
-export KVER=$(installed_version linux)
-export KERNEL_DIR=/usr/src/linux-$KVER
-export MODULE_DIR=/lib/modules/$KVER/extramodules
+KVER=$(installed_version linux) &&
+KBUILD="/lib/modules/$KVER/build" &&
+MODULE_DIR="/lib/modules/$KVER/extramodules" &&
 
-mkdir -p /lib/modules/$KVER/extramodules
+test -n "$KVER" &&
+test -d "$KBUILD" &&
 
-make KDIR="${KERNEL_DIR}" &&
-make HDAPS=1 KVER="$KERNEL_VERSION" KDIR="${KERNEL_DIR}" EXTRA_CFLAGS=
+make KVER="$KVER" KBUILD="$KBUILD" &&
+
+test -f thinkpad_ec.ko &&
+test -f tp_smapi.ko &&
+
+strip --strip-debug thinkpad_ec.ko tp_smapi.ko &&
+gzip thinkpad_ec.ko tp_smapi.ko &&
 
 prepare_install &&
 
-find . -name '*.ko' -exec strip --strip-debug {} + &&
-find . -name '*.ko' -exec gzip {} + &&
+mkdir -p "$MODULE_DIR" &&
+install -m644 thinkpad_ec.ko.gz tp_smapi.ko.gz "$MODULE_DIR/" &&
 
-mkdir -p "${MODULE_DIR}" &&
-install -Dm644 *.ko.gz "${MODULE_DIR}"/ &&
-
-echo ${MODULE} | install -Dm644 /dev/stdin "/usr/lib/modules-load.d/${MODULE}.conf"
+echo "$MODULE" |
+    install -Dm644 /dev/stdin "/usr/lib/modules-load.d/${MODULE}.conf"

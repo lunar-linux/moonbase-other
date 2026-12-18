@@ -1,9 +1,16 @@
-depends meson
+depends bash-completion
 depends desktop-file-utils
-depends gtk+-3
 depends spice
 depends intltool
 depends libvirt-glib
+depends meson
 
-optional_depends gtk-vnc "-Dvnc=enabled" "-Dvnc=disabled" "for GTK VNC support"
-optional_depends vte3    "-Dvte=enabled" "-Dvte=disabled" "for virtual terminal support"
+optional_depends vte3 \
+                 "-Dvte=enabled" \
+                 "-Dvte=disabled" \
+                 "for virtual terminal support"
+
+optional_depends gtk-vnc \
+                 "-Dvnc=enabled" \
+                 "-Dvnc=disabled" \
+                 "for GTK VNC support"

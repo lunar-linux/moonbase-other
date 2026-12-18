@@ -1,0 +1,29 @@
+          MODULE=jdk25-openjdk
+         VERSION=25.0.5.1
+       BUILD_NUM=2
+        BOOT_JDK=25.0.5.1+2
+          SOURCE=$MODULE-$VERSION.tar.gz
+ SOURCE_URL_FULL=https://github.com/openjdk/jdk25u/archive/jdk-$VERSION+$BUILD_NUM.tar.gz
+      SOURCE_VFY=sha256:b3ecd75437342ee932f71792bbbdd09cd336659324f94ad0e81e527af74d8c5c
+         SOURCE2=OpenJDK25U-jdk_x64_linux_hotspot_${BOOT_JDK/+/_}.tar.gz
+     SOURCE2_URL=https://github.com/adoptium/temurin25-binaries/releases/download/jdk-${BOOT_JDK/+/%2B}/
+     SOURCE2_VFY=sha256:760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0
+SOURCE_DIRECTORY=$BUILD_DIRECTORY/jdk25u-jdk-$VERSION-$BUILD_NUM
+        WEB_SITE=https://openjdk.org/projects/jdk-updates/
+         ENTERED=20261119
+         UPDATED=20261119
+           SHORT="OpenJDK Java 25 development kit, built from source"
+
+cat << EOF
+OpenJDK 25 (LTS) development kit and runtime, built from the jdk25u source.
+
+Installs into /usr/lib/jvm/java-25-openjdk so it can coexist with other
+JDKs. It does not install anything into /usr/bin; set JAVA_HOME and PATH,
+or use /usr/lib/jvm/default, which points here if no other JDK claimed it.
+
+Trusted CAs come from the system ca-certificates store: the JDK's cacerts
+links to /etc/ssl/certs/java/cacerts, which is regenerated whenever
+update-ca-certificates runs.
+
+A prebuilt Temurin 25 JDK is downloaded as the boot JDK; it is only used
+during the build and is not installed.

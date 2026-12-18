@@ -1,0 +1,39 @@
+From c50f401b33462b30cda3799dd34318885182d915 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Ball=C3=B3=20Gy=C3=B6rgy?= <ballogyor@gmail.com>
+Date: Fri, 4 Dec 2026 06:26:36 +0100
+Subject: [PATCH] spice: Set zoom level based on scale factor
+
+Set the SPICE display zoom level according to its scale factor
+to ensure the guest display is properly sized on HiDPI screens.
+
+Update the zoom level when the display's scale factor changes,
+for example when moving the window between monitors with
+different scaling factors.
+---
+ virtManager/details/viewers.py | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/virtManager/details/viewers.py b/virtManager/details/viewers.py
+index 1b0c322b3e..f6ede345d4 100644
+--- a/virtManager/details/viewers.py
++++ b/virtManager/details/viewers.py
+@@ -636,6 +636,9 @@ def _channel_new_cb(self, session, channel):
+             display = SpiceClientGtk.Display.new(self._spice_session, channel_id)
+             self._set_display(display)
+ 
++            display.connect("notify::scale-factor", self._scale_factor_changed)
++            self._scale_factor_changed(display, None)
++
+             _SIGS.connect_after(channel, "display-primary-create", self._display_primary_create_cb)
+             self.emit("connected")
+ 
+@@ -648,6 +651,9 @@ def _channel_new_cb(self, session, channel):
+             # https://bugzilla.redhat.com/show_bug.cgi?id=1881080
+             self._audio = SpiceClientGLib.Audio.get(self._spice_session, None)
+ 
++    def _scale_factor_changed(self, display, pspec):
++        display.set_property("zoom-level", 100 * display.get_scale_factor())
++
+     def _agent_connected_cb(self, src, val):
+         self.emit("agent-connected")  # pragma: no cover
+ 

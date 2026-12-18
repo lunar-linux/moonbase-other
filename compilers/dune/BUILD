@@ -9,7 +9,25 @@ _opts+=" --libdir=/usr/lib/ocaml   \
 ./configure $_opts &&
 ocaml boot/bootstrap.ml --verbose &&
 
-./_boot/dune.exe build @install -p dune --profile dune-bootstrap --display short &&
+if module_installed ocaml-csexp; then
+_dune_release_pkgs=('dune' 'dune-configurator')
+local dune_release_pkgs='dummy' &&
+for _pkg in "${_dune_release_pkgs[@]}"; do
+      dune_release_pkgs+=",${_pkg}"
+    done
+    dune_release_pkgs="${dune_release_pkgs#dummy,}"
+    echo "Building packages: ${dune_release_pkgs}"
+
+    ./_boot/dune.exe build @install -p "${dune_release_pkgs}" --profile dune-bootstrap --display short
+  else
+    ./_boot/dune.exe build @install -p dune --profile dune-bootstrap --display short
+fi &&
 
 prepare_install &&
-./dune.exe install dune $_opts
+if module_installed ocaml-csexp;then
+for _pkg in "${_dune_release_pkgs[@]}"; do
+      ./dune.exe install "${_pkg}" --prefix=/usr --docdir=/usr/share/doc --libdir="$(ocamlfind printconf destdir)"
+done
+  else
+   ./dune.exe install dune $_opts
+fi

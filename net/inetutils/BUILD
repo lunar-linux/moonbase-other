@@ -16,11 +16,11 @@
           --disable-traceroute \
           --disable-uucpd      \
           --enable-talk        \
-          --enable-hostname    \
+          --disable-hostname   \
           --enable-rsh         \
           --enable-ftp         \
           --enable-telnet      \
           --enable-rcp         \
-          --enable-dnsdomainname" &&
+          --disable-dnsdomainname" &&
 
   default_build

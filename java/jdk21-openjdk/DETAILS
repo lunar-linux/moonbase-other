@@ -1,0 +1,30 @@
+          MODULE=jdk21-openjdk
+         VERSION=21.0.13.1
+       BUILD_NUM=2
+        BOOT_JDK=21.0.13+9
+          SOURCE=$MODULE-$VERSION.tar.gz
+ SOURCE_URL_FULL=https://github.com/openjdk/jdk21u/archive/jdk-$VERSION+$BUILD_NUM.tar.gz
+      SOURCE_VFY=sha256:2f00670ffe781881c6fdb60f49ecdfd12a6c0f5e2943b94d17b1f4bc714397f9
+         SOURCE2=OpenJDK21U-jdk_x64_linux_hotspot_${BOOT_JDK/+/_}.tar.gz
+     SOURCE2_URL=https://github.com/adoptium/temurin21-binaries/releases/download/jdk-${BOOT_JDK/+/%2B}/
+     SOURCE2_VFY=sha256:d7f5d5cf865a2902b70ff549b97586a7d3f234e016f041ab447ea740c7d66d1c
+SOURCE_DIRECTORY=$BUILD_DIRECTORY/jdk21u-jdk-$VERSION-$BUILD_NUM
+        WEB_SITE=https://openjdk.org/projects/jdk-updates/
+         ENTERED=20261118
+         UPDATED=20261118
+           SHORT="OpenJDK Java 21 development kit, built from source"
+
+cat << EOF
+OpenJDK 21 (LTS) development kit and runtime, built from the jdk21u source.
+
+Installs into /usr/lib/jvm/java-21-openjdk so it can coexist with other
+JDKs. It does not install anything into /usr/bin; set JAVA_HOME and PATH,
+or use /usr/lib/jvm/default, which points here if no other JDK claimed it.
+
+Trusted CAs come from the system ca-certificates store: the JDK's cacerts
+links to /etc/ssl/certs/java/cacerts, which is regenerated whenever
+update-ca-certificates runs.
+
+A prebuilt Temurin 21 JDK is downloaded as the boot JDK; it is only used
+during the build and is not installed.
+EOF

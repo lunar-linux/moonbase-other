@@ -1,5 +1,3 @@
-OPTS+=" --disable-static \
-        --disable-guile \
-        --without-included-libtasn1"
+OPTS+=" --disable-static"
 
 default_build

@@ -1,0 +1,74 @@
+diff --git a/src/oom.c b/src/oom.c
+index cbf3b2d..83cf286 100644
+--- a/src/oom.c
++++ b/src/oom.c
+@@ -4,10 +4,12 @@
+ #include "utils.h"
+ 
+ #include <errno.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <unistd.h>
+ 
+-int old_oom_score = 0;
++static int old_oom_score;
++static bool old_oom_score_valid;
+ 
+ static void write_oom_adjust(int oom_score, int *old_value)
+ {
+@@ -19,15 +21,36 @@ static void write_oom_adjust(int oom_score, int *old_value)
+ 		return;
+ 	}
+ 	if (old_value) {
+-		if (read(oom_score_fd, fmt_oom_score, sizeof(fmt_oom_score)) < 0) {
+-			ndebugf("failed to read from /proc/self/oom_score_adj: %m");
++		ssize_t len;
++		do {
++			len = read(oom_score_fd, fmt_oom_score, sizeof(fmt_oom_score) - 1);
++		} while (len < 0 && errno == EINTR);
++		if (len <= 0 || len == (ssize_t)sizeof(fmt_oom_score) - 1) {
++			ndebugf("failed to read complete /proc/self/oom_score_adj value");
++			goto out;
+ 		}
+-		*old_value = atoi(fmt_oom_score);
++		fmt_oom_score[len] = '\0';
++		char *end;
++		errno = 0;
++		long value = strtol(fmt_oom_score, &end, 10);
++		if (errno != 0 || end == fmt_oom_score || value < -1000 || value > 1000 ||
++		    (end != fmt_oom_score + len && !(end == fmt_oom_score + len - 1 && *end == '\n'))) {
++			ndebugf("invalid /proc/self/oom_score_adj value");
++			goto out;
++		}
++		*old_value = (int)value;
++		old_oom_score_valid = true;
+ 	}
+ 	snprintf(fmt_oom_score, sizeof(fmt_oom_score), "%d", oom_score);
+-	if (write(oom_score_fd, fmt_oom_score, strlen(fmt_oom_score)) < 0) {
+-		ndebugf("failed to write to /proc/self/oom_score_adj: %m");
++	size_t size = strlen(fmt_oom_score);
++	ssize_t written;
++	do {
++		written = write(oom_score_fd, fmt_oom_score, size);
++	} while (written < 0 && errno == EINTR);
++	if (written != (ssize_t)size) {
++		ndebugf("failed to write complete /proc/self/oom_score_adj value");
+ 	}
++out:
+ 	close(oom_score_fd);
+ #else
+ 	(void)oom_score;
+@@ -37,10 +60,12 @@ static void write_oom_adjust(int oom_score, int *old_value)
+ 
+ void attempt_oom_adjust(int oom_score)
+ {
++	old_oom_score_valid = false;
+ 	write_oom_adjust(oom_score, &old_oom_score);
+ }
+ 
+ void reset_oom_adjust()
+ {
+-	write_oom_adjust(old_oom_score, NULL);
++	if (old_oom_score_valid)
++		write_oom_adjust(old_oom_score, NULL);
+ }

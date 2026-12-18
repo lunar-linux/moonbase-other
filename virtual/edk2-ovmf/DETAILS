@@ -1,0 +1,49 @@
+          MODULE=edk2-ovmf
+         VERSION=202611
+  OPENSSL_COMMIT=8cf17aaeb4599f8af87fefd810b5b5fee90fe69e
+   BROTLI_COMMIT=db24a98aed38a16de78cc05ca15cdd8dc2a0d92d
+ MIPISYST_COMMIT=370b5944c046bab043dd8b133727b2135af7747a
+   LIBFDT_COMMIT=f48b96548e2d8baef79ae2d5a2a2f8de3382260f
+  MBEDTLS_COMMIT=0bebf8b8c7f07abe3571ded48a11aa907a1ffb20
+  LIBSPDM_COMMIT=f55cf6d48ec69b4ac60a63903e9c6a2cb0fd155d
+          SOURCE=$MODULE-$VERSION.tar.gz
+         SOURCE2=openssl-$OPENSSL_COMMIT.tar.gz
+         SOURCE3=brotli-$BROTLI_COMMIT.tar.gz
+         SOURCE4=mipisyst-$MIPISYST_COMMIT.tar.gz
+         SOURCE5=libfdt-$LIBFDT_COMMIT.tar.gz
+         SOURCE6=mbedtls-$MBEDTLS_COMMIT.tar.gz
+         SOURCE7=libspdm-$LIBSPDM_COMMIT.tar.gz
+SOURCE_DIRECTORY=$BUILD_DIRECTORY/edk2-edk2-stable$VERSION
+ SOURCE_URL_FULL=https://github.com/tianocore/edk2/archive/refs/tags/edk2-stable$VERSION.tar.gz
+SOURCE2_URL_FULL=https://github.com/openssl/openssl/archive/$OPENSSL_COMMIT.tar.gz
+SOURCE3_URL_FULL=https://github.com/google/brotli/archive/$BROTLI_COMMIT.tar.gz
+SOURCE4_URL_FULL=https://github.com/MIPI-Alliance/public-mipi-sys-t/archive/$MIPISYST_COMMIT.tar.gz
+SOURCE5_URL_FULL=https://github.com/devicetree-org/pylibfdt/archive/$LIBFDT_COMMIT.tar.gz
+SOURCE6_URL_FULL=https://github.com/ARMmbed/mbedtls/archive/$MBEDTLS_COMMIT.tar.gz
+SOURCE7_URL_FULL=https://github.com/DMTF/libspdm/archive/$LIBSPDM_COMMIT.tar.gz
+      SOURCE_VFY=sha256:3c1eb08dcd7e466cbd36776a40f588bcf9167ee99d77058a7125aebe03ed6d14
+     SOURCE2_VFY=sha256:03154360ff8808ac38da7530cd69d211e105683e077e9835e48161493c3d0050
+     SOURCE3_VFY=sha256:113b9685dfc14dd2f3360d077283266eec2fbdfb0fe3e5600f11be151da0d68e
+     SOURCE4_VFY=sha256:9fda3b9a78343ab2be6f06ce6396536e7e065abac29b47c8eb2e42cbb4c4f00b
+     SOURCE5_VFY=sha256:6db3a73c6ef75464b6eaa9bcf45af9c38a404fa2110e970ed2640a2564be2afc
+     SOURCE6_VFY=sha256:61ac65f6362f898677b2a4cf2a769b41e4aee0985cb45f046d3b719388e5be59
+     SOURCE7_VFY=sha256:a815aa38874d2c82255f379a7ee1eb07cccbb439a7788ff14316fce52d61a516
+        WEB_SITE=https://github.com/tianocore/tianocore.github.io/wiki/OVMF
+         ENTERED=20261206
+         UPDATED=20261206
+           SHORT="UEFI firmware (OVMF) for QEMU/KVM x86_64 virtual machines"
+USE_WRAPPERS=off
+PSAFE=no
+
+cat << EOF
+OVMF (Open Virtual Machine Firmware) is the EDK II (TianoCore) UEFI firmware
+for virtual machines. This module builds it for QEMU/KVM x86_64 guests:
+
+  /usr/share/edk2/x64/OVMF_CODE.4m.fd          plain UEFI
+  /usr/share/edk2/x64/OVMF_CODE.secboot.4m.fd  Secure Boot (needs q35 + SMM)
+  /usr/share/edk2/x64/OVMF_VARS.4m.fd          empty variable store template
+
+with descriptors in /usr/share/qemu/firmware/ for libvirt and other tools.
+Both have TPM 2.0 support. Copy OVMF_VARS.4m.fd per VM and pass it as the
+second pflash drive.
+EOF

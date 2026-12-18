@@ -1,0 +1,125 @@
+diff --git a/src/ctrl.c b/src/ctrl.c
+index c525b3a..f67355a 100644
+--- a/src/ctrl.c
++++ b/src/ctrl.c
+@@ -17,7 +17,16 @@
+ #include <unistd.h>
+ 
+ static void resize_winsz(int height, int width);
+-static gboolean read_from_ctrl_buffer(int fd, gboolean (*line_process_func)(char *));
++#define CTLBUFSZ 200
++struct ctrl_buffer {
++	char data[CTLBUFSZ];
++	size_t len;
++	gboolean discarding;
++};
++
++static struct ctrl_buffer terminal_ctrl_buffer;
++static struct ctrl_buffer winsz_ctrl_buffer;
++static gboolean read_from_ctrl_buffer(int fd, struct ctrl_buffer *buffer, gboolean (*line_process_func)(char *));
+ static gboolean process_terminal_ctrl_line(char *line);
+ static gboolean process_winsz_ctrl_line(char *line);
+ static void setup_fifo(int *fifo_r, int *fifo_w, char *filename, char *error_var_name);
+@@ -95,7 +104,7 @@ exit:
+  */
+ gboolean ctrl_winsz_cb(int fd, G_GNUC_UNUSED GIOCondition condition, G_GNUC_UNUSED gpointer user_data)
+ {
+-	return read_from_ctrl_buffer(fd, process_winsz_ctrl_line);
++	return read_from_ctrl_buffer(fd, &winsz_ctrl_buffer, process_winsz_ctrl_line);
+ }
+ 
+ /*
+@@ -125,7 +134,7 @@ static gboolean process_winsz_ctrl_line(char *line)
+  */
+ gboolean ctrl_cb(int fd, G_GNUC_UNUSED GIOCondition condition, G_GNUC_UNUSED gpointer user_data)
+ {
+-	return read_from_ctrl_buffer(fd, process_terminal_ctrl_line);
++	return read_from_ctrl_buffer(fd, &terminal_ctrl_buffer, process_terminal_ctrl_line);
+ }
+ 
+ /*
+@@ -184,55 +193,41 @@ static gboolean process_terminal_ctrl_line(char *line)
+  * line_process_func should return TRUE if it succeeds, and FALSE if it fails
+  * to process the line.
+  */
+-static gboolean read_from_ctrl_buffer(int fd, gboolean (*line_process_func)(char *))
++static gboolean read_from_ctrl_buffer(int fd, struct ctrl_buffer *buffer, gboolean (*line_process_func)(char *))
+ {
+-#define CTLBUFSZ 200
+-	static char ctlbuf[CTLBUFSZ];
+-	static int readsz = CTLBUFSZ - 1;
+-	static char *readptr = ctlbuf;
+-	ssize_t num_read = read(fd, readptr, readsz);
++	char chunk[CTLBUFSZ - 1];
++	ssize_t num_read;
++	do {
++		num_read = read(fd, chunk, sizeof(chunk));
++	} while (num_read < 0 && errno == EINTR);
+ 	if (num_read <= 0) {
+-		nwarnf("Failed to read from fd %d", fd);
++		if (num_read == 0) {
++			buffer->len = 0;
++			buffer->discarding = FALSE;
++		} else if (errno != EAGAIN && errno != EWOULDBLOCK) {
++			nwarnf("Failed to read from fd %d", fd);
++		}
+ 		return G_SOURCE_CONTINUE;
+ 	}
+ 
+-	readptr[num_read] = '\0';
+-	ndebugf("Got ctl message: %s on fd %d", ctlbuf, fd);
+-
+-	char *beg = ctlbuf;
+-	char *newline = strchrnul(beg, '\n');
+-	/* Process each message which ends with a line */
+-	while (*newline != '\0') {
+-		if (!line_process_func(beg))
+-			return G_SOURCE_CONTINUE;
+-
+-		beg = newline + 1;
+-		newline = strchrnul(beg, '\n');
+-	}
+-	if (num_read == (CTLBUFSZ - 1) && beg == ctlbuf) {
+-		/*
+-		 * We did not find a newline in the entire buffer.
+-		 * This shouldn't happen as our buffer is larger than
+-		 * the message that we expect to receive.
+-		 */
+-		nwarn("Could not find newline in entire buffer");
+-	} else if (*beg == '\0') {
+-		/* We exhausted all messages that were complete */
+-		readptr = ctlbuf;
+-		readsz = CTLBUFSZ - 1;
+-	} else {
+-		/*
+-		 * We copy remaining data to beginning of buffer
+-		 * and advance readptr after that.
+-		 */
+-		int cp_rem = 0;
+-		do {
+-			ctlbuf[cp_rem++] = *beg++;
+-		} while (*beg != '\0');
+-		readptr = ctlbuf + cp_rem;
+-		readsz = CTLBUFSZ - 1 - cp_rem;
++	for (ssize_t i = 0; i < num_read; i++) {
++		char c = chunk[i];
++		if (c == '\n') {
++			if (!buffer->discarding) {
++				buffer->data[buffer->len] = '\0';
++				line_process_func(buffer->data);
++			}
++			buffer->len = 0;
++			buffer->discarding = FALSE;
++		} else if (!buffer->discarding) {
++			if (c == '\0' || buffer->len == sizeof(buffer->data) - 1) {
++				nwarn("Invalid or oversized control message");
++				buffer->discarding = TRUE;
++			} else {
++				buffer->data[buffer->len++] = c;
++			}
++		}
+ 	}
+-
+ 	return G_SOURCE_CONTINUE;
+ }
+ 

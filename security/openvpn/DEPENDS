@@ -2,6 +2,11 @@ depends %OSSL
 depends docutils
 depends libcap-ng
 
+optional_depends systemd \
+                 "--enable-systemd" \
+                 "--disable-systemd" \
+                 "for systemd support"
+
 optional_depends Linux-PAM \
                  "--enable-plugin-auth-pam" \
                  "--disable-plugin-auth-pam" \
@@ -26,8 +31,3 @@ optional_depends pkcs11-helper \
                  "--enable-pkcs11" \
                  "--disable-pkcs11" \
                  "for PKCS11 support"
-
-optional_depends systemd \
-                 "--enable-systemd" \
-                 "--disable-systemd" \
-                 "for systemd support"

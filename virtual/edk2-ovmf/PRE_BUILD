@@ -1,0 +1,20 @@
+default_pre_build &&
+
+# edk2 releases ship without their git submodules: put the ones the OVMF
+# build needs in place (libfdt's content isn't used, but MdePkg.dec wants
+# it there)
+submodule() {
+  local TOP
+  TOP=$(tar tzf $SOURCE_CACHE/$1 | head -n 1 | cut -d/ -f1) &&
+  rm -rf "$2" &&
+  mkdir -p "$(dirname "$2")" &&
+  (cd "$(dirname "$2")" && unpack $1 && mv "$TOP" "$(basename "$2")")
+} &&
+
+submodule $SOURCE2 CryptoPkg/Library/OpensslLib/openssl &&
+submodule $SOURCE3 MdeModulePkg/Library/BrotliCustomDecompressLib/brotli &&
+submodule $SOURCE3 BaseTools/Source/C/BrotliCompress/brotli &&
+submodule $SOURCE4 MdePkg/Library/MipiSysTLib/mipisyst &&
+submodule $SOURCE5 MdePkg/Library/BaseFdtLib/libfdt &&
+submodule $SOURCE6 CryptoPkg/Library/MbedTlsLib/mbedtls &&
+submodule $SOURCE7 SecurityPkg/DeviceSecurity/SpdmLib/libspdm

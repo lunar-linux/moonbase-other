@@ -1,0 +1,19 @@
+         MODULE=libtsm
+        VERSION=4.8.1
+         SOURCE=$MODULE-$VERSION.tar.gz
+SOURCE_URL_FULL=https://github.com/kmscon/libtsm/archive/refs/tags/v$VERSION.tar.gz
+     SOURCE_VFY=sha256:575e5da39c7fb90f6f40f4978cd4405e973401edac98160524fcb810ee82719c
+       WEB_SITE=https://github.com/kmscon/libtsm
+        ENTERED=20091120
+        UPDATED=20261218
+          SHORT="A terminal-emulator State Machine"
+
+cat << EOF
+TSM is a state machine for DEC VT100-VT520 compatible terminal emulators. It
+tries to support all common standards while keeping compatibility to existing
+emulators like xterm, gnome-terminal, konsole, ..
+TSM itself does not provide any rendering nor window management. It is a simple
+plain state machine without any external dependencies. It can be used to
+implement terminal emulators, but also to implement other applications that
+need to interpret terminal escape sequences.
+EOF

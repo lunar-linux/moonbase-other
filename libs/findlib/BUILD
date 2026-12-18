@@ -4,8 +4,7 @@
             -sitelib /usr/lib/ocaml \
             $OPTS
 
-make all &&
-make opt &&
+make all opt &&
 
 prepare_install  &&
 make install

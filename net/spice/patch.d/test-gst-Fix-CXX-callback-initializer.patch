@@ -1,0 +1,18 @@
+--- a/server/tests/test-gst.cpp
++++ b/server/tests/test-gst.cpp
+@@ -561,13 +561,8 @@
+         return NULL;
+     }
+ 
+-    static const GstAppSinkCallbacks appsink_cbs_template =
+-#if GST_CHECK_VERSION(1, 20, 0)
+-        { NULL, NULL, new_sample, NULL, ._gst_reserved={NULL} };
+-#else
+-        { NULL, NULL, new_sample, ._gst_reserved={NULL} };
+-#endif
+-    GstAppSinkCallbacks appsink_cbs = appsink_cbs_template;
++    GstAppSinkCallbacks appsink_cbs = {};
++    appsink_cbs.new_sample = new_sample;
+     gst_app_sink_set_callbacks(pipeline->appsink, &appsink_cbs, pipeline, NULL);
+ 
+     GstBus *bus = gst_element_get_bus(pipeline->gst_pipeline);

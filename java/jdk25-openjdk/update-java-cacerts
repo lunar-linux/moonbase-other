@@ -1,0 +1,52 @@
+#!/bin/bash
+#
+# ca-certificates update hook: rebuild the shared Java keystore
+# /etc/ssl/certs/java/cacerts from the system CA bundle. Every JDK in
+# /usr/lib/jvm links its lib/security/cacerts there.
+#
+
+BUNDLE=/etc/ssl/certs/ca-certificates.crt
+STORE=/etc/ssl/certs/java/cacerts
+JAVA=/usr/lib/jvm/java-25-openjdk/bin/java
+
+[ -x "$JAVA" ] && [ -f "$BUNDLE" ] || exit 0
+
+TMP=$(mktemp -d) || exit 1
+trap 'rm -rf "$TMP"' EXIT
+# update-ca-certificates runs hooks from /etc/ssl/certs; the java source
+# launcher scans the cwd as classpath and chokes on non-ASCII cert names
+cd "$TMP" || exit 1
+
+cat > "$TMP/GenCacerts.java" << 'EOF'
+import java.io.*;
+import java.security.KeyStore;
+import java.security.MessageDigest;
+import java.security.cert.*;
+import java.util.HexFormat;
+
+public class GenCacerts {
+  public static void main(String[] args) throws Exception {
+    CertificateFactory cf = CertificateFactory.getInstance("X.509");
+    KeyStore ks = KeyStore.getInstance("PKCS12");
+    ks.load(null, null);
+    try (InputStream in = new BufferedInputStream(new FileInputStream(args[0]))) {
+      for (Certificate c : cf.generateCertificates(in)) {
+        byte[] d = MessageDigest.getInstance("SHA-256").digest(c.getEncoded());
+        ks.setCertificateEntry(HexFormat.of().formatHex(d), c);
+      }
+    }
+    try (OutputStream out = new FileOutputStream(args[1])) {
+      ks.store(out, "changeit".toCharArray());
+    }
+    System.out.println("Java keystore: " + ks.size() + " certificates");
+  }
+}
+EOF
+
+mkdir -p "${STORE%/*}" &&
+# Like the JDK's own cacerts: unencrypted, no MAC, so the JDK can read it
+# without a trustStorePassword
+"$JAVA" -Dkeystore.pkcs12.certProtectionAlgorithm=NONE \
+        -Dkeystore.pkcs12.macAlgorithm=NONE \
+        "$TMP/GenCacerts.java" "$BUNDLE" "$TMP/cacerts" &&
+install -m644 "$TMP/cacerts" "$STORE"

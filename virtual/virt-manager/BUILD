@@ -1,3 +1,6 @@
-python setup.py configure --default-hvs qemu,lxc &&
+OPTS+= "-D default-hvs=qemu,lxc \
+        -D compile-schemas=false \
+        -D update-icon-cache=false \
+        -D tests=disabled"
 
-default_python3_build
+default_meson_build
