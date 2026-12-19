@@ -1,0 +1,16 @@
+Description: Fix FTBFS with gettext 0.26
+Author: Adrian Bunk <bunk@debian.org>
+Bug-Debian: https://bugs.debian.org/1133149
+
+--- bluefish-2.4.1.orig/configure.ac
++++ bluefish-2.4.1/configure.ac
+@@ -40,8 +40,7 @@ AC_SUBST(GETTEXT_PACKAGE)
+ AC_DEFINE_UNQUOTED([GETTEXT_PACKAGE], ["$GETTEXT_PACKAGE"], [gettext domain])
+ BF_DEFINE_LINGUAS(_BF_LINGUAS)
+ BF_UPTODATE_LINGUAS(_BF_UPTODATE_LINGUAS)
+-AM_GNU_GETTEXT_VERSION([0.20])
+-AM_GNU_GETTEXT_REQUIRE_VERSION([0.19.6])
++AM_GNU_GETTEXT_VERSION([0.23])
+ AM_GNU_GETTEXT([external])
+ AC_SUBST(MSGMERGE_FOR_MSGFMT_OPTION)
+ 
