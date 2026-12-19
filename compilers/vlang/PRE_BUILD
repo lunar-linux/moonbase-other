@@ -1,0 +1,12 @@
+default_pre_build &&
+
+# V 0.5.2 rejects `if (if ...)` in a condition when it bootstraps its own
+# vlib. Assign the inner if expression to a variable first, which is the
+# equivalent form accepted by the compiler.
+sed -i '621,625c\
+	abs_x := if x > 0.0 {\
+		x\
+	} else {\
+		-x\
+	}\
+	if abs_x < smallest_normal {' vlib/math/bits/bits.v
