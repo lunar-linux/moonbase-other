@@ -47,10 +47,27 @@ done &&
 ./build/linux/unbundle/replace_gn_files.py --system-libraries "${_libs[@]}" &&
 # iamf_tools includes "include/opus.h" relative to -I../../third_party/opus/src;
 # unbundling removed bundled headers, so bridge to the system opus headers.
-_bs_opus_inc="$(dirname "$(find /usr/include -name opus.h -print -quit)")" &&
+# Match */opus/opus.h specifically: /usr/include may also contain PipeWire's
+# spa/param/audio/opus.h, which an unqualified -name opus.h can pick first,
+# pulling in <spa/param/audio/raw.h> and breaking the build.
+_bs_opus_inc="$(dirname "$(find /usr/include -path '*/opus/opus.h' -print -quit)")" &&
 [ -n "$_bs_opus_inc" ] &&
+! grep -q 'spa/param/audio' "$_bs_opus_inc/opus.h" &&
 rm -rf third_party/opus/src/include &&
 ln -s "$_bs_opus_inc" third_party/opus/src/include &&
+
+# The official release tarball omits third_party/test_fonts/test_fonts/*
+# (fetched separately via DEPS from the chromium-fonts bucket), while
+# third_party/test_fonts/BUILD.gn copy("test_fonts") lists them as sources.
+# Those fonts are only used by layout tests (Shipped: no), so create empty
+# placeholders to satisfy ninja's copy rule.
+mkdir -p third_party/test_fonts/test_fonts &&
+grep -oE '"test_fonts/[^"]+"' third_party/test_fonts/BUILD.gn | tr -d '"' | while read -r _f; do
+  : > "third_party/test_fonts/$_f"
+done &&
+if [ ! -f third_party/test_fonts/LICENSE ]; then
+  : > third_party/test_fonts/LICENSE
+fi &&
 
 
 export CC=clang &&
