@@ -1,4 +1,6 @@
 # hard requirements
+depends pugixml
+depends libarchive
 depends rpds-py
 depends lua54
 depends python-setuptools
@@ -40,5 +42,4 @@ optional_depends gmic      "-DUSE_GMIC=ON"            "-DUSE_GMIC=OFF"          
 optional_depends openexr   "-DUSE_OPENEXR=ON"         "-DUSE_OPENEXR=OFF"         "for EXR format support" 
 optional_depends libsecret "-DUSE_LIBSECRET=ON"       "-DUSE_LIBSECRET=OFF"       "For storing and retrieving passwords" n
 optional_depends kwallet   "-DUSE_KWALLET=ON"         "-DUSE_KWALLET=OFFO"        "Use kwallet password manager" n
-optional_depends pugixml   "-DWITH_PUGIXML=ON"        "-DUSE_BUNDLED_PUGIXML=ON" "for xml processing support,${PROBLEM_COLOR}If no, will use interal${DEFAULT_COLOR}"
 
