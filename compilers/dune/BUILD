@@ -10,7 +10,22 @@ _opts+=" --libdir=/usr/lib/ocaml   \
 ocaml boot/bootstrap.ml --verbose &&
 
 if module_installed ocaml-csexp; then
-_dune_release_pkgs=('dune' 'dune-configurator' 'dune-site' 'dune-private-libs' 'dune-build-info')
+_dune_release_pkgs=('dune'
+    'dune-build-info'
+    'dune-configurator'
+    'dune-private-libs'
+    'dune-rpc'
+    'dune-site'
+    'chrome-trace'
+    'dyn'
+    'fs-io'
+    'ordering'
+    'stdune'
+    'xdg'
+    'top-closure'
+    'ocamlc-loc'
+)
+
 local dune_release_pkgs='dummy' &&
 for _pkg in "${_dune_release_pkgs[@]}"; do
       dune_release_pkgs+=",${_pkg}"
