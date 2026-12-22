@@ -45,6 +45,13 @@ for _lib in ${_libs[@]}; do
 done &&
 
 ./build/linux/unbundle/replace_gn_files.py --system-libraries "${_libs[@]}" &&
+# iamf_tools includes "include/opus.h" relative to -I../../third_party/opus/src;
+# unbundling removed bundled headers, so bridge to the system opus headers.
+_bs_opus_inc="$(dirname "$(find /usr/include -name opus.h -print -quit)")" &&
+[ -n "$_bs_opus_inc" ] &&
+rm -rf third_party/opus/src/include &&
+ln -s "$_bs_opus_inc" third_party/opus/src/include &&
+
 
 export CC=clang &&
 export CXX=clang++ &&
