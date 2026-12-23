@@ -29,10 +29,12 @@ google_default_client_id=1081365520390-t7vsmo6kde87fvbjoue2ea412vsjkvu0.apps.goo
 google_default_client_secret=mz6fvViZFucQ5QVggWaqOjYX &&
 
 # Remove bundled libraries, we will use system provided ones instead (using arch's approach).
+# zlib is kept bundled: Chromium 158's zip_reader.cc needs the UTF-8 filename
+# fields in contrib/minizip/unzip.h, which system minizip does not provide.
 # Note: re2/jsoncpp/snappy/woff2/icu/libaom/libpng are NOT unbundled: they need libstdc++,
 # which is incompatible with use_custom_libcxx=true (Arch 158 comments these out too).
 local _libs &&
-_libs=(brotli dav1d fontconfig freetype flac libxml libxslt libwebp opus zlib) &&
+_libs=(brotli dav1d fontconfig freetype flac libxml libxslt libwebp opus) &&
 for _lib in ${_libs[@]}; do
   if [ -d "third_party/$_lib" ]; then
     find "third_party/$_lib" -type f \
