@@ -1,5 +1,5 @@
 default_pre_build
 
-sed -i -e '/-D_FORTIFY_SOURCE=2/d' CMakeLists.txt &&
+sed -i -e '/-D_FORTIFY_SOURCE=2/d' -e 's|DESTINATION etc RENAME multitail.conf.new|DESTINATION ${CMAKE_INSTALL_SYSCONFDIR} RENAME multitail.conf.new|' CMakeLists.txt &&
 
 OPTS+=' -DCMAKE_INSTALL_SYSCONFDIR=/etc/multitail'
