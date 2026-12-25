@@ -1,5 +1,5 @@
         MODULE=linux-lts
-       VERSION=6.18.68
+       VERSION=6.18.71
           BASE=$(echo $VERSION | cut -d. -f1,2)
         SOURCE=linux-$BASE.tar.xz
 if [ -n "$(echo $VERSION | cut -d. -f3)" ] ; then
@@ -10,10 +10,10 @@ fi
 SOURCE2_URL[0]=$KERNEL_URL/pub/linux/kernel/v6.x
 SOURCE2_URL[1]=https://www.kernel.org/pub/linux/kernel/v6.x
     SOURCE_VFY=sha256:9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b
-   SOURCE2_VFY=sha256:0f27567c8ad837eb6811203e5395a01dc9a4904914eefbf5ea29d5b11154aa9b
+   SOURCE2_VFY=sha256:60e6e4de75f61a06a1d41f095af1b250527e9648332f6b68134c1479905329a4
       WEB_SITE=https://www.kernel.org/
        ENTERED=20111121
-       UPDATED=20261215
+       UPDATED=20261223
          SHORT="The core of a Linux GNU Operating System"
 TMPFS=off
 KEEP_SOURCE=on

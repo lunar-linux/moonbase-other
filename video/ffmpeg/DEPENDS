@@ -1,6 +1,6 @@
 depends pkgconf
 depends xz
-
+depends mesa-lib
 optional_depends flite "" "" "for text to speech support"
 
 optional_depends libX11 "" "" "basic X11 support"
@@ -15,9 +15,8 @@ optional_depends libxcb \
 
 optional_depends SVT-AV1  "--enable-libsvtav1" "" "for scalable AV1 encoder/decoder support" n
 optional_depends dav1d    "--enable-libdav1d"  "" "for AV1 support" n
-optional_depends jack2    "--enable-libjack" "" "for jack audio server support"
-optional_depends alsa-lib "--enable-alsa"    "" "for alsa support"
-optional_depends mesa-lib "--enable-opengl"  "" "for Mesa GL support"
+optional_depends jack2    "--enable-libjack"   "" "for jack audio server support"
+optional_depends alsa-lib "--enable-alsa"      "" "for alsa support"
 
 optional_depends yasm         "--enable-x86asm"       "--disable-x86asm"       "for yasm assembly support"
 optional_depends bzip2        "--enable-bzlib"        "--disable-bzlib"        "for bzip2 compression support"

@@ -1,12 +1,8 @@
-OPTS+=" -DCMAKE_BUILD_TYPE=RELEASE \
-        -DCMAKE_INSTALL_PREFIX=/usr \
-        -DMOLD_USE_SYSTEM_MIMALLOC=ON \
-        -DMOLD_USE_SYSTEM_TBB=ON \
-        -DMOLD_LTO=ON \
-        -Wno-dev"
+cargo fetch --locked --target host-tuple &&
 
-cmake -B $MODULE-$VERSION -S . -G Ninja $OPTS &&
-cmake --build $MODULE-$VERSION &&
+# prefer system zstd
+export ZSTD_SYS_USE_PKG_CONFIG=1
+cargo build --frozen --release --package mold-cli &&
 
-prepare_install &&
-cmake --install $MODULE-$VERSION
+prepare_install
+PREFIX=/usr ./install-mold.sh

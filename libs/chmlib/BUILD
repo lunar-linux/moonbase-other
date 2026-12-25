@@ -1,3 +1,5 @@
-  OPTS+=" --disable-static" &&
+autoreconf -fvi &&
 
-  default_build
+OPTS+=" --disable-static" &&
+
+default_build

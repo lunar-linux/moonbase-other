@@ -1,6 +1,5 @@
 OPTS+=" --exec-prefix=/usr \
-        --enable-anacron \
-        --with-inotify"
+        --enable-anacron"
 
 default_build &&
 
