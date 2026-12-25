@@ -1,3 +1,3 @@
-./configure --prefix=/usr --enable-gfio --extra-cflags="$CFLAGS"
+./configure --prefix=/usr --extra-cflags="$CFLAGS" $OPTS &&
 
 default_make
