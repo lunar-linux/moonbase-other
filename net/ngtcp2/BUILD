@@ -1,0 +1,3 @@
+OPTS+=" -DENABLE_GNUTLS=ON -DENABLE_JEMALLOC=ON"
+
+default_cmake_build
