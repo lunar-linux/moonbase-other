@@ -7,14 +7,18 @@ export CPPFLAGS+=' -D__DATE__=  -D__TIME__=  -D__TIMESTAMP__='
 ulimit -n 2048 &&
 # This is the make step. According to its --help the default -j is
 # derived from your number of CPUs.
-ninja -v -C out/Release chrome chrome_sandbox chromedriver &&
+ninja -v -C out/Release chrome chrome_sandbox chromedriver.unstripped &&
 
 prepare_install &&
 
 # installing
 install -D out/Release/chrome ${CHROMIUM_HOME}/chrome &&
 install -Dm4755 -o root -g root out/Release/chrome_sandbox ${CHROMIUM_HOME}/chrome-sandbox &&
-cp out/Release/{chrome_{100,200}_percent,resources}.pak out/Release/{*.bin,chromedriver} ${CHROMIUM_HOME} &&
+cp out/Release/{chrome_{100,200}_percent,resources}.pak out/Release/*.bin ${CHROMIUM_HOME} &&
+install -Dm755 out/Release/chromedriver.unstripped ${CHROMIUM_HOME}/chromedriver &&
+for f in chrome_crashpad_handler libEGL.so libGLESv2.so libvk_swiftshader.so libvulkan.so.1 vk_swiftshader_icd.json icudtl.dat; do
+  [ -f out/Release/$f ] && cp out/Release/$f ${CHROMIUM_HOME}/ || true
+done &&
 install -Dm644 -t ${CHROMIUM_HOME}/locales out/Release/locales/*.pak &&
 
 #find ${CHROMIUM_HOME}/ -name '*.d' -type f -delete &&
