@@ -1,11 +1,10 @@
 # core dependencies
 depends hicolor-icon-theme
 depends desktop-file-utils
-depends rapidjson
 depends spdlog
 depends libxslt
 depends libnfs
-depends tinyxml
+depends tinyxml2
 depends sqlite
 depends pcre
 depends curl
@@ -19,8 +18,8 @@ depends waylandpp
 depends fmt
 depends libmicrohttpd
 depends libass
-depends libcec
 depends lzo
+depends giflib
 depends flatbuffers
 depends %MYSQL
 depends libjpeg-turbo
@@ -51,7 +50,6 @@ depends faac
 depends dav1d
 depends taglib
 
-optional_depends %MYSQL     "-DENABLE_MARIADBCLIENT=ON" "-DENABLE_MARIADBCLIENT=OFF" "for database support"
 
 
 optional_depends libbluray  "-DENABLE_BLURAY=ON"    "-DENABLE_BLURAY=OFF"    "Blueray DVD playback support"
