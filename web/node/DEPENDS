@@ -5,11 +5,17 @@ depends c-ares
 depends sqlite
 depends zlib
 depends llhttp
+depends libffi
+depends ada
 
-optional_depends libuv    "--shared-libuv"    "" "for system installed libuv"
-optional_depends brotli   "--shared-brotli"   "" "for system installed brotli"
-optional_depends simdjson "--shared-simdjson" "" "for fast json parsing support"
-optional_depends simdutf  "--shared-simdutf"  "" "for fast utf parsing support"
+optional_depends libuv    "--shared-libuv"    "" "use system installed libuv"
+optional_depends brotli   "--shared-brotli"   "" "use system installed brotli"
+optional_depends simdjson "--shared-simdjson" "" "use fast json parsing support"
+optional_depends simdutf  "--shared-simdutf"  "" "use fast utf parsing support"
+
+optional_depends abseil-cpp \
+                 "--shared-abseil" "" \
+                 "use system installed to augment the C++ standard library"
 
 optional_depends icu4c \
                  "--with-intl=system-icu" "" \
@@ -18,3 +24,7 @@ optional_depends icu4c \
 optional_depends nghttp2 \
                  "--shared-nghttp2" "" \
                  "for system installed nghttp2"
+
+optional_depends ngtcp2 \
+                 "--shared-ngtcp2 --experimental-quic" "" \
+                 "for support of RFC9000 QUIC protocol"
