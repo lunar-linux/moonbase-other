@@ -11,6 +11,7 @@ mkdir -p /usr/lib/node_modules &&
 
 OPTS+="	--prefix=/usr \
         --ninja \
+        --without-npm \
         --enable-lto \
         --v8-enable-temporal-support \
         --shared-http-parser \
