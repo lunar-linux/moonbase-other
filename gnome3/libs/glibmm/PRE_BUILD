@@ -1,0 +1,6 @@
+default_pre_build &&
+
+OPTS+=" -D maintainer-mode=true -D build-documentation=false"
+
+# glib 2.90 declares *_Class typedefs itself; drop the duplicate m4 typedef
+sed -i '/^using __CNAME__.*Class = struct _/d' tools/m4/class_shared.m4
