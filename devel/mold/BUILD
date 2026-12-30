@@ -5,4 +5,4 @@ export ZSTD_SYS_USE_PKG_CONFIG=1
 cargo build --frozen --release --package mold-cli &&
 
 prepare_install
-PREFIX=/usr ./install-mold.sh
+PREFIX=/usr LIBEXECDIR=/usr/lib ./install-mold.sh
