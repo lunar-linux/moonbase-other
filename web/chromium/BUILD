@@ -1,4 +1,4 @@
-# rebuild: retry transient xdg-utils source fetch
+# rebuild: retry with updated llvm 23.1.8 CI baseline
 # Facilitate deterministic builds (taken from build/config/compiler/BUILD.gn)
 export LDFLAGS="$(echo $LDFLAGS | sed 's;-z now;-Wl,-znow;g;s;-z relro;-Wl,-zrelro;g')" &&
 export CFLAGS+=' -Wno-unknown-warning-option'
