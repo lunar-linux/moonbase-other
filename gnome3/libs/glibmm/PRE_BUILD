@@ -3,4 +3,9 @@ default_pre_build &&
 OPTS+=" -D maintainer-mode=true -D build-documentation=false"
 
 # glib 2.90 declares *_Class typedefs itself; drop the duplicate m4 typedef
-sed -i '/^using __CNAME__.*Class = struct _/d' tools/m4/class_shared.m4
+# that gmmproc pulls from the installed mm-common proc directory.
+for _m4 in /usr/lib/glibmm-2.68/proc/m4/class_shared.m4 tools/m4/class_shared.m4; do
+  if [ -f "$_m4" ]; then
+    sed -i '/^using __CNAME__.*Class = struct _/d' "$_m4"
+  fi
+done
