@@ -1,3 +1,4 @@
+# rebuild: retry transient xdg-utils source fetch
 # Facilitate deterministic builds (taken from build/config/compiler/BUILD.gn)
 export LDFLAGS="$(echo $LDFLAGS | sed 's;-z now;-Wl,-znow;g;s;-z relro;-Wl,-zrelro;g')" &&
 export CFLAGS+=' -Wno-unknown-warning-option'
