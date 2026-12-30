@@ -1,12 +1,10 @@
 default_pre_build &&
 
-# V 0.5.2 rejects `if (if ...)` in a condition when it bootstraps its own
-# vlib. Assign the inner if expression to a variable first, which is the
-# equivalent form accepted by the compiler.
-sed -i '621,625c\
-	abs_x := if x > 0.0 {\
-		x\
-	} else {\
-		-x\
-	}\
-	if abs_x < smallest_normal {' vlib/math/bits/bits.v
+# Pin the vc bootstrap snapshot to the one generated for V 0.5.2.
+# The rolling vc master is newer than vlib 0.5.2 and rejects its sources.
+mkdir -p vc/.git &&
+curl -sSL --max-time 120 \
+  https://github.com/vlang/vc/archive/7eb8c54a3843e5107d5af06d7a8c3e928f322475.tar.gz \
+  -o /tmp/vc-0.5.2.tar.gz &&
+tar -xzf /tmp/vc-0.5.2.tar.gz -C vc --strip-components=1 --wildcards '*/v.c' &&
+touch vc/.git/config
