@@ -1,3 +1,4 @@
+OPTS+=" -DUseSWIG_TARGET_NAME_PREFERENCE=LEGACY"
 
 default_cmake_build
 
