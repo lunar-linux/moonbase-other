@@ -11,8 +11,10 @@ if ! [ -x "$(gcc -print-prog-name=cc1obj)" ]; then
   # gcc installs a plugin.d plugin; update_plugin() in nested lin sends
   # SIGUSR1 to its parent (this lin_module subshell) to reload plugins,
   # which would kill it. Ignore USR1 during the nested lin call.
+  # Write gcc's own config directly: set_module_config targets the current
+  # module (gnustep-base), not gcc.
   trap '' USR1
-  set_module_config gcc LANGUAGES "c++,fortran,objc" &&
+  set_config "$DEPENDS_CONFIG/gcc" LANGUAGES "c++,fortran,objc" &&
   lin -r gcc
   GCC_STATUS=$?
   trap - USR1
