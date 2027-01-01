@@ -9,7 +9,7 @@ def esc(data):
         if 32 <= b <= 126 and c not in ('"', '\\'):
             out.append(c)
         else:
-            out.append('\\%03o' % b)
+            out.append('\\%03d' % b)
     return ''.join(out)
 
 def main(argv):
