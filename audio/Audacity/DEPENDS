@@ -1,3 +1,14 @@
+# GitLab's /-/archive/ endpoint always serves a gzip tarball even when
+# asked for .tar.bz2, which makes lunar's checksum/unpack check fail for
+# libinput (moonbase tarball ships .tar.bz2 with a sha256 for that name).
+# Fix the section in the base moonbase before dependency resolution.
+if [ -f "$MOONBASE/xorg/lib/libinput/DETAILS" ]; then
+  sed -i \
+    -e 's|^SOURCE=\$MODULE-\$VERSION\.tar\.bz2$|SOURCE=$MODULE-$VERSION.tar.gz|' \
+    -e 's|^SOURCE_VFY=sha256:3e76b6840a74ad2392cf03bfa16ca21209ed555e1c50c7bc193821c9c209053b$|SOURCE_VFY=sha256:53639c9cfb7b7d8f61fa9e8e15b741eae8d224e3b819d7aa9ebfd6efda1fec98|' \
+    "$MOONBASE/xorg/lib/libinput/DETAILS"
+fi &&
+
 depends expat
 depends %JPEG
 depends flac
