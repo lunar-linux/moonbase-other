@@ -1,6 +1,6 @@
 add_priv_user redis:redis -G redis -d /var/lib/redis -s /usr/bin/false &&
 
-make USE_SYSTEMD=yes BUILD_TLS=yes IGNORE_MISSING_DEPS=1 &&
+make USE_SYSTEMD=yes BUILD_TLS=yes IGNORE_MISSING_DEPS=1 LTO=0 &&
 prepare_install &&
 make PREFIX=/usr install &&
 
