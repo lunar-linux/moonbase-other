@@ -8,8 +8,15 @@
 
 if ! [ -x "$(gcc -print-prog-name=cc1obj)" ]; then
   message "${MESSAGE_COLOR}No Objective-C frontend found in gcc, enabling objc and reinstalling gcc${DEFAULT_COLOR}" &&
+  # gcc installs a plugin.d plugin; update_plugin() in nested lin sends
+  # SIGUSR1 to its parent (this lin_module subshell) to reload plugins,
+  # which would kill it. Ignore USR1 during the nested lin call.
+  trap '' USR1
   set_module_config gcc LANGUAGES "c++,fortran,objc" &&
   lin -r gcc
+  GCC_STATUS=$?
+  trap - USR1
+  [ "$GCC_STATUS" -eq 0 ]
 fi &&
 
 default_pre_build
