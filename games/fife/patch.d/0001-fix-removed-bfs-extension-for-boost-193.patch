@@ -1,0 +1,48 @@
+diff -ruN fife-orig/engine/core/gui/fifechan/fifechanmanager.cpp fife-new/engine/core/gui/fifechan/fifechanmanager.cpp
+--- a/engine/core/gui/fifechan/fifechanmanager.cpp	2027-01-01 15:35:39.004601576 +0800
++++ b/engine/core/gui/fifechan/fifechanmanager.cpp	2027-01-01 15:35:46.398065121 +0800
+@@ -249,7 +249,7 @@
+ 
+ 		IFont* font = NULL;
+ 		GuiFont* guifont = NULL;
+-		if( bfs::extension(fontpath) == ".ttf" || bfs::extension(fontpath) == ".ttc" ) {
++		if( bfs::path(fontpath).extension().string() == ".ttf" || bfs::path(fontpath).extension().string() == ".ttc" ) {
+ 			font = new TrueTypeFont(fontpath, fontsize);
+ 		} else {
+ 			font = new SubImageFont(fontpath, fontglyphs);
+diff -ruN fife-orig/engine/core/loaders/native/map/atlasloader.cpp fife-new/engine/core/loaders/native/map/atlasloader.cpp
+--- a/engine/core/loaders/native/map/atlasloader.cpp	2027-01-01 15:35:39.089367090 +0800
++++ b/engine/core/loaders/native/map/atlasloader.cpp	2027-01-01 15:35:46.395098024 +0800
+@@ -312,7 +312,7 @@
+ 				atlasElem->QueryValueAttribute("subimage_width", &subimageWidth);
+ 				atlasElem->QueryValueAttribute("subimage_height", &subimageHeight);
+ 				// file extension of the atlas is also used as subimage extension
+-				std::string extension = bfs::extension(*atlasSource);
++				std::string extension = bfs::path(*atlasSource).extension().string();
+ 				// we need an atlas id
+ 				if (!atlasId) {
+ 					atlasId = atlasSource;
+diff -ruN fife-orig/engine/core/loaders/native/map/maploader.cpp fife-new/engine/core/loaders/native/map/maploader.cpp
+--- a/engine/core/loaders/native/map/maploader.cpp	2027-01-01 15:35:39.105025820 +0800
++++ b/engine/core/loaders/native/map/maploader.cpp	2027-01-01 15:35:46.397121742 +0800
+@@ -838,7 +838,7 @@
+ 			for (iter = files.begin(); iter != files.end(); ++iter) {
+ 				// TODO - vtchill - may need a way to allow clients to load things other
+ 				// than .xml and .zip files
+-				std::string ext = bfs::extension(*iter);
++				std::string ext = bfs::path(*iter).extension().string();
+ 				if (ext == ".xml" || ext == ".zip") {
+ 					loadImportFile(*iter, importDirectoryString);
+ 				}
+diff -ruN fife-orig/engine/core/loaders/native/map/objectloader.cpp fife-new/engine/core/loaders/native/map/objectloader.cpp
+--- a/engine/core/loaders/native/map/objectloader.cpp	2027-01-01 15:35:39.109271263 +0800
++++ b/engine/core/loaders/native/map/objectloader.cpp	2027-01-01 15:35:46.396178230 +0800
+@@ -702,7 +702,7 @@
+ 			for (iter = files.begin(); iter != files.end(); ++iter) {
+ 				// TODO - vtchill - may need a way to allow clients to load things other
+ 				// than .xml and .zip files
+-				std::string ext = bfs::extension(*iter);
++				std::string ext = bfs::path(*iter).extension().string();
+ 				if (ext == ".xml" || ext == ".zip") {
+ 					loadImportFile(*iter, importDirectoryString);
+ 				}
