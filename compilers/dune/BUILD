@@ -9,7 +9,7 @@ _opts+=" --libdir=/usr/lib/ocaml   \
 ./configure $_opts &&
 ocaml boot/bootstrap.ml --verbose &&
 
-if module_installed ocaml-csexp; then
+if module_installed ocaml-pcre2; then
 _dune_release_pkgs=('dune'
     'dune-build-info'
     'dune-configurator'
@@ -39,7 +39,7 @@ for _pkg in "${_dune_release_pkgs[@]}"; do
 fi &&
 
 prepare_install &&
-if module_installed ocaml-csexp;then
+if module_installed ocaml-pcre2; then
 for _pkg in "${_dune_release_pkgs[@]}"; do
       ./dune.exe install "${_pkg}" --prefix=/usr --docdir=/usr/share/doc --libdir="$(ocamlfind printconf destdir)"
 done
