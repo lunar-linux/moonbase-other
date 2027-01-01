@@ -1,0 +1,12 @@
+default_pre_build &&
+
+# The upstream release tarball does not bundle the third_party/cmp git
+# submodule, but toxcore/Makefile.inc always compiles
+# ../third_party/cmp/cmp.c. Fetch the pinned submodule sources when missing.
+if [ ! -f "$SOURCE_DIRECTORY/third_party/cmp/cmp.c" ]; then
+  mkdir -p "$SOURCE_DIRECTORY/third_party/cmp" &&
+  wget -q -O "$SOURCE_DIRECTORY/third_party/cmp/cmp.c" \
+    "https://raw.githubusercontent.com/TokTok/cmp/52bfcfa17d2eb4322da2037ad625f5575129cece/cmp.c" &&
+  wget -q -O "$SOURCE_DIRECTORY/third_party/cmp/cmp.h" \
+    "https://raw.githubusercontent.com/TokTok/cmp/52bfcfa17d2eb4322da2037ad625f5575129cece/cmp.h"
+fi
