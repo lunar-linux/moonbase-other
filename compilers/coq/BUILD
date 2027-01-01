@@ -1,4 +1,4 @@
-./configure release -prefix /usr -no-ask \
+./configure -prefix /usr -no-ask \
              -libdir /usr/lib/ocaml/coq \
              -configdir /etc/xdg/coq \
              -docdir /usr/share/doc &&
