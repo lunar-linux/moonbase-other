@@ -1,0 +1,37 @@
+From: Daniel P. Berrangé <berrange@redhat.com>
+
+dnsmasq usually runs unprivileged, so the files need to be
+mode 0644, not 0600.
+
+Fixes: c35d20f962a6 (src: use virFileRewrite for dnsmasq hosts file)
+Fixes: 99bcc74ff223 (src: use virFileRewrite for dnsmasq addnhosts file)
+Fixes: https://gitlab.com/libvirt/libvirt/-/work_items/962
+Signed-off-by: Daniel P. Berrangé <berrange@redhat.com>
+---
+ src/util/virdnsmasq.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/util/virdnsmasq.c b/src/util/virdnsmasq.c
+index a66577fd67..c8c4823efc 100644
+--- a/src/util/virdnsmasq.c
++++ b/src/util/virdnsmasq.c
+@@ -212,7 +212,7 @@ addnhostsSave(dnsmasqAddnHostsfile *addnhostsfile)
+     }
+ 
+     return virFileRewrite(addnhostsfile->path,
+-                          0600, -1, -1,
++                          0644, -1, -1,
+                           addnhostsWrite,
+                           addnhostsfile);
+ }
+@@ -366,7 +366,7 @@ hostsfileSave(dnsmasqHostsfile *hostsfile)
+     }
+ 
+     return virFileRewrite(hostsfile->path,
+-                          0600, -1, -1,
++                          0644, -1, -1,
+                           hostsfileWrite,
+                           hostsfile);
+ }
+-- 
+2.56.1

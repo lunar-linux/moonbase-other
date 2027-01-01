@@ -1,12 +1,13 @@
 OPTS+=" -DBUILD_CURVE_TOOLS=ON \
         -DBUILD_NOISE_TOOLS=ON \
         -DBUILD_SHARED_LIBS=ON \
+        -DWITH_PUGIXML=ON \
         -DENABLE_LCMS=ON       \
         -DENABLE_RAWSPEED=ON \
+        -DRAWSPEED_ENABLE_LTO=YES \
         -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_INSTALL_LIBDIR=lib \
         -DCMAKE_INSTALL_PREFIX=/usr \
-        -Wno-dev"
+        -Wno-author"
 
 CC="clang" CXX="clang++"
 

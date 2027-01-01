@@ -2,7 +2,7 @@ sedit 's:/bin/ls:/usr/bin/ls:' GNUmakefile &&
 
 export CFLAGS=""
 
-make &&
+make GITCLEANPULL=: &&
 
 prepare_install &&
 

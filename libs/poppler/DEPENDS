@@ -5,6 +5,7 @@ depends gobject-introspection
 depends lcms2
 depends nss
 depends gpgmepp
+depends brotli
 
 optional_depends poppler-data "" "" "for support of additional file encodings"
 
@@ -19,8 +20,8 @@ optional_depends openjpeg-2 \
                  "for using system's libopenjpeg for JPX streams,${PROBLEM_COLOR} Say no on first install${DEFAULT_COLOR}"
 
 optional_depends libjpeg-turbo \
-                 "-DENABLE_DCTDECODER=libjpeg" \
-                 "-DENABLE_DCTDECODER=none" \
+                 "-DENABLE_LIBJPEG=ON" \
+                 "-DENABLE_LIBJPEG=OFF" \
                  "for using system's jpeg library for DCT streams"
 
 optional_depends curl \

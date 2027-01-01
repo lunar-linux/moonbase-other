@@ -3,10 +3,13 @@ depends libtool
 depends readline
 depends sqlite
 depends pango
-depends gtk+-3
+depends gtk
 depends SDL2_image
 depends SDL2_ttf
 depends SDL2_gfx
 depends SDL2_mixer
 
-optional_depends lua54 "-Dsyslua=true" "-Dsyslua=false" "to use system installed lua"
+optional_depends lua54 \
+                 "-Dsyslua=true" \
+                 "-Dsyslua=false" \
+                 "to use system installed lua"

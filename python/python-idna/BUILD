@@ -1,4 +1,7 @@
-python -m build --wheel &&
+export PYTHONDONTWRITEBYTECODE=1 &&
+
+python -m build -w &&
 
 prepare_install &&
-python -m installer --destdir=/ dist/*.whl
+
+python -m installer --overwrite-existing --destdir=/ dist/*.whl

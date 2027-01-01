@@ -34,9 +34,7 @@ OPTS+=" -DCMAKE_BUILD_TYPE=Release \
         -DLLVM_INCLUDE_BENCHMARKS=OFF \
         -DLLVM_TARGETS_TO_BUILD=$TARGETS \
         -DCLANG_DEFAULT_PIE_ON_LINUX=ON \
-        -DSPHINX_WARNINGS_AS_ERRORS=OFF \
-        -DCLANG_CONFIG_FILE_SYSTEM_DIR=/etc/clang \
-        -Wno-dev"
+        -Wno-author"
 
 cd llvm &&
 

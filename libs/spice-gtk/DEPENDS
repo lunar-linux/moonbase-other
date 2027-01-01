@@ -1,28 +1,42 @@
 depends python-six
+depends python-pyparsing
 depends gst-plugins-base
 depends gtk+-3
 depends spice
 depends libsoup
 depends usbutils
 depends json-glib
-depends spice-protocol
 depends intltool
 depends meson
+
+optional_depends gobject-introspection \
+                 "-Dintrospection=enabled" \
+                 "-Dintrospection=disabled" \
+                 "for object introspection support" \
+                 "y"
 
 optional_depends libjpeg-turbo \
                  "-Dbuiltin-mjpeg=true" \
                  "-Dbuiltin-mjpeg=false" \
-                 "for JPEG support (mjpeg video decoder)"
+                 "for JPEG support (mjpeg video decoder)" \
+                 "y"
+
+optional_depends vala \
+                 "-Dvapi=enabled" \
+                 "-Dvapi=disabled" \
+                 "for vala support" \
+                 "y"
+
+optional_depends polkit \
+                 "-Dpolkit=enabled" \
+                 "-Dpolkit=disabled" \
+                 "for polkit policy support" \
+                 "y"
 
 optional_depends cyrus-sasl \
                  "-Dsasl=enabled" \
                  "-Dsasl=disabled" \
                  "for SASL authentication support"
-
-optional_depends polkit \
-                 "-Dpolkit=enabled" \
-                 "-Dpolkit=disabled" \
-                 "for polkit policy support"
 
 optional_depends libcacard \
                  "-Dsmartcard=enabled" \
@@ -44,20 +58,8 @@ optional_depends lz4 \
                  "-Dlz4=disabled" \
                  "for LZ4 compression support"
 
-optional_depends vala \
-                 "-Dvapi=enabled" \
-                 "-Dvapi=disabled" \
-                 "for vala support" \
-                 "y"
-
 optional_depends gtk-doc \
                  "-Dgtk_doc=enabled" \
                  "-Dgtk_doc=disabled" \
                  "for building documentation" \
                  "n"
-
-optional_depends gobject-introspection \
-                 "-Dintrospection=enabled" \
-                 "-Dintrospection=disabled" \
-                 "for object introspection support" \
-                 "y"

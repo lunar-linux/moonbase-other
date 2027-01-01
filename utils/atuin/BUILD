@@ -1,4 +1,7 @@
-cargo build --release --all-features &&
+cargo build --release --locked --no-default-features \
+  --features client,sync,clipboard,check-update,daemon,pty-proxy &&
+
+cargo build --release --bin atuin-server --locked &&
 
 # Generate and install shell completions
 mkdir -p completions &&
@@ -12,6 +15,8 @@ target/release/$MODULE gen-completions --shell bash --out-dir . > /dev/null &&
 prepare_install &&
 
 install -Dt /usr/bin target/release/$MODULE &&
+install -t /usr/bin target/release/atuin-server &&
+
 
 if module_installed bash-completion; then
   install -Dm644 "completions/$MODULE.bash" "/usr/share/bash-completion/completions/$MODULE"

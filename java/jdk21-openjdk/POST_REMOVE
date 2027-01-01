@@ -1,0 +1,11 @@
+# Drop the default link only if it pointed at this JDK
+if [ "$(readlink /usr/lib/jvm/default)" == "java-21-openjdk" ]; then
+  rm -f /usr/lib/jvm/default
+fi
+
+# Drop the shared keystore once no JDK is left to use it
+if ! ls -d /usr/lib/jvm/*/ &> /dev/null; then
+  rm -f /etc/ssl/certs/java/cacerts
+  rmdir /etc/ssl/certs/java /usr/lib/jvm 2> /dev/null
+fi
+true

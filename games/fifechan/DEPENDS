@@ -1,8 +1,7 @@
 depends cmake
-depends freeglut
+depends utf8cpp
+depends SDL3_image
+depends SDL3_ttf
+depends freetype2
 
-optional_depends SDL2_image "-DENABLE_SDL=ON" "-DENABLE_SDL=OFF" "SDL support (required for fife)"
-optional_depends SDL2_ttf "-DENABLE_SDL_CONTRIB=ON" "-DENABLE_SDL_CONTRIB=OFF" \
-                          "SDL contrib support"
-optional_depends allegro-4 "-DENABLE_ALLEGRO=ON" "-DENABLE_ALLEGRO=OFF" "Allegro support"
 optional_depends %GLX "-DENABLE_OPENGL=ON" "-DENABLE_OPENGL=OFF" "OpenGL support (required for fife)"

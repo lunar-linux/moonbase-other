@@ -1,5 +1,4 @@
-dune build -p cmdliner &&
-make  &&
+make all &&
 
 prepare_install &&
 

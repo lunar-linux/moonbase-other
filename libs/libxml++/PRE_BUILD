@@ -1,0 +1,11 @@
+default_pre_build &&
+
+# The meson wrap clones the glibmm-2-66 branch, whose meson.build reads
+# PACKAGE_TARNAME from pkg_conf_data without ever setting it.  Meson 1.12+
+# aborts on that missing key.  Seed a patched checkout first so meson uses
+# it instead of cloning the broken revision itself.
+git clone --depth 1 --branch glibmm-2-66 \
+          https://gitlab.gnome.org/GNOME/glibmm.git subprojects/glibmm-2.4 &&
+
+sedit "s/pkg_conf_data.get_unquoted('PACKAGE_TARNAME')/'glibmm'/" \
+      subprojects/glibmm-2.4/meson.build

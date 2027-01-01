@@ -1,5 +1,5 @@
-if module_installed qt5 ; then
-  . /etc/profile.d/qt5.rc
+if module_installed qt6 ; then
+  . /etc/profile.d/qt6.rc
   OPTS+=" -D qt5=enabled"
 fi &&
 

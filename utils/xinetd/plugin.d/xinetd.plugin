@@ -68,12 +68,25 @@ plugin_xinetd_post_build()
     devoke_installwatch
 
     if [ -n "$SERVICES" ]; then
-      [ ! -x /etc/init.d/xinetd ] || /etc/init.d/xinetd restart
+      systemctl -q try-reload-or-restart xinetd.service &> /dev/null
     fi
   fi
   return 2
 )}
 
 
+plugin_xinetd_post_remove()
+{
+  debug_msg "plugin_xinetd_post_remove ($@)"
+  # lrm has removed this module's xinetd.d files, make xinetd drop them
+  if [ -n "$(get_module_config SERVICES)" ]; then
+    verbose_msg "reloading xinetd"
+    systemctl -q try-reload-or-restart xinetd.service &> /dev/null
+  fi
+  return 2
+}
+
+
 plugin_register BUILD_CONFIGURE plugin_xinetd_configure
 plugin_register BUILD_POST_BUILD plugin_xinetd_post_build
+plugin_register BUILD_POST_REMOVE plugin_xinetd_post_remove

@@ -1,0 +1,8 @@
+# Build the shared Java keystore from the system CA bundle (untracked, so it
+# survives removal of any one JDK)
+/etc/ca-certificates/update.d/$MODULE
+
+# Offer this JDK as the system default only if no other JDK has claimed it
+if [ ! -e /usr/lib/jvm/default ] && [ ! -h /usr/lib/jvm/default ]; then
+  ln -s java-21-openjdk /usr/lib/jvm/default
+fi

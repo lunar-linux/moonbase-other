@@ -1,5 +1,8 @@
-export KVERSION=$(installed_version linux)
-export KBUILD_DIR=/usr/src/linux-$KVERSION
+# The build container mounts the kernel source at /usr/src/linux (not at
+# /usr/src/linux-$version) and the kernel is not installed as a lunar
+# package, so installed_version linux returns an empty string here.
+export KVERSION=$(uname -r)
+export KBUILD_DIR=/usr/src/linux
 export KBASE=/lib/modules/$KVERSION
 export MDEST_DIR=${KBASE}/extramodules
 

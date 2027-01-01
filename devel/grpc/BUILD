@@ -12,6 +12,10 @@ OPTS+=" -DCMAKE_BUILD_TYPE=RELEASE \
         -DgRPC_CARES_PROVIDER=package \
         -Wno-dev"
 
+# GitHub source archives ship empty placeholder directories for git submodules.
+# gRPC's CMake only downloads third_party/grpc-proto when the directory is absent,
+# so remove the empty placeholder to let it fetch the pinned, SHA256-verified archive.
+rmdir third_party/grpc-proto 2>/dev/null || true
 
 cmake -B $MODULE-$VERSION -G Ninja $OPTS &&
 cmake --build $MODULE-$VERSION

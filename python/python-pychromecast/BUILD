@@ -1,7 +1,4 @@
-sed -i 's/setuptools~/setuptools>/g' pyproject.toml &&
-sed -i 's/wheel~/wheel>/g' pyproject.toml &&
-
-python -m build --wheel &&
+python -m build --wheel --no-isolation &&
 
 prepare_install &&
 

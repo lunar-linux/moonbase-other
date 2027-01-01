@@ -7,12 +7,12 @@ fi &&
 CFLAGS=${CFLAGS/-g /-g1 }
 CXXFLAGS=${CXXFLAGS/-g /-g1 }
 
-OPTS+="
-  -DCMAKE_BUILD_TYPE=Release
-  -DCMAKE_INSTALL_PREFIX=/usr
-  -DCMAKE_SKIP_INSTALL_RPATH=ON
-  -DBUILD_SHARED_LIBS=ON
-  -DLLVM_DIR=/usr/lib/cmake/llvm"
+OPTS+=" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_SKIP_INSTALL_RPATH=ON \
+        -DBUILD_SHARED_LIBS=ON \
+        -DLLVM_DIR=/usr/lib/cmake/llvm \
+        -Wno-author"
 
 cd lld &&
 

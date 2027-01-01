@@ -1,3 +1,13 @@
 depends curl
-depends gtk2-ng
-depends gnuplot
+
+optional_depends gtk2-ng \
+                 "--enable-gfio" \
+                 "" \
+                 "for the gfio graphical front end" \
+                 "n"
+
+optional_depends gnuplot \
+                 "" \
+                 "" \
+                 "to draw charts with fio_generate_plots and fio2gnuplot" \
+                 "n"

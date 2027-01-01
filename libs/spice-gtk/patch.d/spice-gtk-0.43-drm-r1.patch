@@ -1,0 +1,22 @@
+--- a/meson.build
++++ b/meson.build
+@@ -110,7 +110,7 @@
+ if host_machine.system() == 'windows'
+   deps += 'gio-windows-2.0'
+ else
+-  deps += 'gio-unix-2.0'
++  deps += ['gio-unix-2.0', 'libdrm']
+ endif
+ 
+ foreach dep : deps
+--- a/src/channel-display.c
++++ b/src/channel-display.c
+@@ -22,7 +22,7 @@
+ #include <glib/gi18n-lib.h>
+ 
+ #ifdef G_OS_UNIX
+-#include <drm/drm_fourcc.h>
++#include <drm_fourcc.h>
+ #endif
+ 
+ #include "spice-client.h"

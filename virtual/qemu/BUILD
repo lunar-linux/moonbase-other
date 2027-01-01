@@ -18,7 +18,7 @@ OPTS+=" --sbindir=/usr/bin"
             --localstatedir=/var \
             --audio-drv-list="$AUDIO_LIST" \
             --enable-attr \
-            --enable-fdt=internal \
+            --enable-fdt=system \
             --enable-modules \
             --enable-vhost-net \
             --disable-guest-agent \

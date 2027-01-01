@@ -1,3 +1,5 @@
+export XDG_CACHE_HOME="$PWD/.lss-cache" &&
+
 export PATH=$SOURCE_DIRECTORY/bin:$PATH &&
 
 # Always bootstrap using the compiler built from this exact source tree.

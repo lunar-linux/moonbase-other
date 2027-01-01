@@ -1,7 +1,13 @@
-export CFLAGS="-Wno-endif-labels -Wno-implicit-function-declaration -Wno-incompatible-pointer-types"
+# Use system build flags
+sed -e "s|^CC=cc|CC=cc $CFLAGS $LDFLAGS|" -i Makefile &&
 
-cp $SCRIPT_DIRECTORY/CMakeLists.txt $SOURCE_DIRECTORY &&
+make SHARED=1 DIR_INSTALL=/usr &&
 
-OPTS+=" -DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+prepare_install &&
 
-default_cmake_build
+make SHARED=1 DIR_INSTALL="/usr" install &&
+
+install -Dm644 LICENSE -t /usr/share/licenses/$MODULE &&
+
+# Fix install dir in pc file
+sed -e 's|/build/jxrlib/pkg/jxrlib||' -i /usr/lib/pkgconfig/libjxr.pc

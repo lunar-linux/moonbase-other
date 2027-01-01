@@ -1,0 +1,14 @@
+--- a/tp_smapi.c
++++ b/tp_smapi.c
+@@ -669,10 +669,7 @@
+ 	ret = read_tp_ec_row(arg0, bat, 0, row);
+ 	if (ret)
+ 		return ret;
+-	strncpy(buf, (char *)row+offset, maxlen);
+-	buf[maxlen] = 0;
+-	strcat(buf, "\n");
+-	return strlen(buf);
++	return sprintf(buf, "%.*s\n", maxlen, (char *)row + offset);
+ }
+ 
+ /**

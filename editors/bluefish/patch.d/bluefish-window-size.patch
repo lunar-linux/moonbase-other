@@ -1,0 +1,19 @@
+Index: bluefish/src/bfwin.c
+===================================================================
+--- bluefish/src/bfwin.c	(revision 9404)
++++ bluefish/src/bfwin.c	(working copy)
+@@ -561,11 +561,10 @@
+ bfwin_configure_event(GtkWidget * widget, GdkEvent * revent, Tbfwin * bfwin)
+ {
+ 	if (main_v->props.restore_dimensions) {
+-		GdkEventConfigure *event = (GdkEventConfigure *) revent;
+-		DEBUG_MSG("bfwin_configure_event, configure event, got event->width=%d, event->height=%d\n",event->width,event->height);
+ 		if (main_v->globses.main_window_w > 0) {
+-			main_v->globses.main_window_w = event->width;
+-			main_v->globses.main_window_h = event->height;
++			gtk_window_get_size(GTK_WINDOW(widget),
++					    &main_v->globses.main_window_w,
++					    &main_v->globses.main_window_h);
+ 			DEBUG_MSG("bfwin_configure_event, not maximized, storing width=%d, height=%d\n",
+ 					  main_v->globses.main_window_w, main_v->globses.main_window_h);
+ 		}
