@@ -1,0 +1,15 @@
+# gnustep-base needs an Objective-C compiler and runtime. Lunar builds gcc
+# with only "c++,fortran" by default (see compilers/gcc/CONFIGURE), which
+# leaves the system without the Objective-C frontend (cc1obj) and without
+# any objc headers, so this module can never configure:
+#   configure: error: Could not find Objective-C headers
+# Detect a missing objc frontend and reinstall gcc with objc enabled.
+# On installs where the user already enabled objc, this is a no-op.
+
+if ! [ -x "$(gcc -print-prog-name=cc1obj)" ]; then
+  message "${MESSAGE_COLOR}No Objective-C frontend found in gcc, enabling objc and reinstalling gcc${DEFAULT_COLOR}" &&
+  set_module_config gcc LANGUAGES "c++,fortran,objc" &&
+  lin -r gcc
+fi &&
+
+default_pre_build
