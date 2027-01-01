@@ -1,0 +1,5 @@
+default_pre_build &&
+
+# glibmm 2.90.x targets glib >= 2.89.4 (opaque/final class structs).
+# Skip the doxygen reference build; docs are not needed for the module.
+OPTS+=" -D build-documentation=false"
