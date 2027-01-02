@@ -1,0 +1,10 @@
+default_pre_build &&
+
+# The release tarball omits the third_party/cmp git submodule.
+# SOURCE2 is declared and checksum-verified in DETAILS; unpack it via Lunar'''s
+# unpack() helper and place it where toxcore/Makefile.inc expects it.
+mkdir -p "$SOURCE_DIRECTORY/third_party" &&
+cd "$SOURCE_DIRECTORY/third_party" &&
+unpack $SOURCE2 &&
+mv cmp-52bfcfa17d2eb4322da2037ad625f5575129cece cmp &&
+[ -f cmp/cmp.c ]
