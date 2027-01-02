@@ -4,6 +4,12 @@
  SOURCE_URL_FULL=https://github.com/TokTok/c-toxcore/releases/download/v$VERSION/c-toxcore-$VERSION.tar.xz
       SOURCE_VFY=sha256:dded5d49968ed337765b0fa205257cb04d2aa2ee8d14eeac3ac725e59d987038
 SOURCE_DIRECTORY=$BUILD_DIRECTORY/c-toxcore-$VERSION
+
+# third_party/cmp is a git submodule omitted from the release tarball;
+# provide the pinned TokTok/cmp sources as a supplemental source.
+          SOURCE2=cmp-52bfcfa17d2eb4322da2037ad625f5575129cece.tar.gz
+   SOURCE2_URL_FULL=https://codeload.github.com/TokTok/cmp/tar.gz/52bfcfa17d2eb4322da2037ad625f5575129cece
+      SOURCE2_VFY=sha256:4abfd641dd5ccba04b6e0ced04a79755fa70709290b3ba15dbd4b4a2de345ed0
         WEB_SITE=https://tox.chat/
          ENTERED=20160215
          UPDATED=20270101
