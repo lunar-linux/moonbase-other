@@ -1,15 +1,10 @@
 default_pre_build &&
 
-# The release tarball omits the third_party/cmp git submodule. Place the
-# sources from SOURCE2 (declared and checksum-verified in DETAILS) where
-# toxcore/Makefile.inc expects them.
-if [ ! -f "$SOURCE_DIRECTORY/third_party/cmp/cmp.c" ]; then
-  mkdir -p "$SOURCE_DIRECTORY/third_party/cmp" &&
-  CMP_UNPACKED="$BUILD_DIRECTORY/cmp-52bfcfa17d2eb4322da2037ad625f5575129cece" &&
-  if [ -f "$CMP_UNPACKED/cmp.c" ]; then
-    cp -a "$CMP_UNPACKED/." "$SOURCE_DIRECTORY/third_party/cmp/"
-  else
-    tar -xzf "$SOURCE_CACHE/$SOURCE2" -C "$SOURCE_DIRECTORY/third_party" &&
-    mv "$SOURCE_DIRECTORY/third_party/cmp-52bfcfa17d2eb4322da2037ad625f5575129cece" "$SOURCE_DIRECTORY/third_party/cmp"
-  fi
-fi
+# The release tarball omits the third_party/cmp git submodule.
+# SOURCE2 is declared and checksum-verified in DETAILS; unpack it via Lunar'''s
+# unpack() helper and place it where toxcore/Makefile.inc expects it.
+mkdir -p "$SOURCE_DIRECTORY/third_party" &&
+cd "$SOURCE_DIRECTORY/third_party" &&
+unpack $SOURCE2 &&
+mv cmp-52bfcfa17d2eb4322da2037ad625f5575129cece cmp &&
+[ -f cmp/cmp.c ]
