@@ -1,0 +1,17 @@
+depends libevdev
+depends libunwind
+depends mtdev
+depends systemd
+depends meson
+
+optional_depends gtk+-3 \
+                 "-Ddebug-gui=true" \
+                 "-Ddebug-gui=false" \
+                 " for debug-gui support" \
+                 "n"
+
+optional_depends libwacom \
+                 "-Dlibwacom=true" \
+                 "-Dlibwacom=false" \
+                 " for tablet identification" \
+                 "n"
