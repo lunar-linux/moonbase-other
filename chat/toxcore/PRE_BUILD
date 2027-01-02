@@ -1,12 +1,15 @@
 default_pre_build &&
 
-# The upstream release tarball does not bundle the third_party/cmp git
-# submodule, but toxcore/Makefile.inc always compiles
-# ../third_party/cmp/cmp.c. Fetch the pinned submodule sources when missing.
+# The release tarball omits the third_party/cmp git submodule. Place the
+# sources from SOURCE2 (declared and checksum-verified in DETAILS) where
+# toxcore/Makefile.inc expects them.
 if [ ! -f "$SOURCE_DIRECTORY/third_party/cmp/cmp.c" ]; then
   mkdir -p "$SOURCE_DIRECTORY/third_party/cmp" &&
-  wget -q -O "$SOURCE_DIRECTORY/third_party/cmp/cmp.c" \
-    "https://raw.githubusercontent.com/TokTok/cmp/52bfcfa17d2eb4322da2037ad625f5575129cece/cmp.c" &&
-  wget -q -O "$SOURCE_DIRECTORY/third_party/cmp/cmp.h" \
-    "https://raw.githubusercontent.com/TokTok/cmp/52bfcfa17d2eb4322da2037ad625f5575129cece/cmp.h"
+  CMP_UNPACKED="$BUILD_DIRECTORY/cmp-52bfcfa17d2eb4322da2037ad625f5575129cece" &&
+  if [ -f "$CMP_UNPACKED/cmp.c" ]; then
+    cp -a "$CMP_UNPACKED/." "$SOURCE_DIRECTORY/third_party/cmp/"
+  else
+    tar -xzf "$SOURCE_CACHE/$SOURCE2" -C "$SOURCE_DIRECTORY/third_party" &&
+    mv "$SOURCE_DIRECTORY/third_party/cmp-52bfcfa17d2eb4322da2037ad625f5575129cece" "$SOURCE_DIRECTORY/third_party/cmp"
+  fi
 fi
