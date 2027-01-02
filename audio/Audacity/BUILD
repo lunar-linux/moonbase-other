@@ -1,6 +1,8 @@
 OPTS+=" -DCMAKE_BUILD_TYPE=Release \
         -DAUDACITY_BUILD_LEVEL=2 \
         -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_PREFIX_PATH=/usr/lib/qt6/cmake \
+        -DQt6_DIR=/usr/lib/qt6/cmake/Qt6 \
         -Daudacity_conan_enabled=OFF \
         -Daudacity_has_crashreports=OFF \
         -Daudacity_has_updates_check=OFF \
